@@ -5692,7 +5692,7 @@
                                     <h2 data-i18n="about_title">حول التطبيق</h2>
                                     <p class="about-tagline" data-i18n="about_tagline">رفيقك الرقمي للقرآن الكريم والعبادة</p>
                                     <p class="about-desc" data-i18n="about_desc">اكتشف YaMousahil، التطبيق الذي يجمع روحانية القرآن الكريم والعبادة والأدوات الإيمانية، في تجربة رقمية متكاملة صُممت لتكون قريبة منك أينما كنت.</p>
-                                    <div class="contact-info"><p class="about-credit">مع تحياتي: <strong>مهندس/ جمال ـ ح ـ</strong></p><p class="about-dua">نسألكم الدعاء 🤲</p><a href="assets/YaMousahil-latest.apk" download="YaMousahil-latest.apk" target="_blank" style="display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:8px 14px;border-radius:12px;border:1px solid var(--gold);background:rgba(212,175,55,0.12);color:#ffee9e;font-family:var(--font);font-weight:700;font-size:.85rem;text-decoration:none;">📲 تحميل أحدث إصدار من التطبيق (APK)</a></div>
+                                    <div class="contact-info"><p class="about-credit">مع تحياتي: <strong>مهندس/ جمال ـ ح ـ</strong></p><p class="about-dua">نسألكم الدعاء 🤲</p><a id="btn-apk-download" href="https://github.com/onepro182/YaMousahil/releases/latest" target="_blank" style="display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:8px 14px;border-radius:12px;border:1px solid var(--gold);background:rgba(212,175,55,0.12);color:#ffee9e;font-family:var(--font);font-weight:700;font-size:.85rem;text-decoration:none;">📲 تحميل أحدث إصدار من التطبيق (APK)</a></div>
                                     <div class="setting-row setting-row--inline" style="margin-top:12px;"><div class="setting-title">تحديث التطبيق</div><div class="toggle-group"><button type="button" class="group-btn" id="btn-check-update">🔄 البحث عن تحديث</button></div></div>
                                     <div id="update-status" style="font-size:.85rem;color:var(--text-dim);text-align:center;margin:6px 0;">الإصدار الحالي: <b id="app-version">2.3.0</b></div>
                                     <div class="setting-row setting-row--inline"><div class="setting-title">ادعمنا</div><div class="toggle-group"><button type="button" class="group-btn" id="btn-support-us">❤️ ادعمنا</button></div></div>
@@ -12525,6 +12525,7 @@ function notifyPrayer(prayerKey, isTest, mode) {
                 if (window.__yaSwReg) window.__yaSwReg.update();
             }).catch(function(){ if (manual && st) st.textContent = 'تعذر التحقق — تحقق من الاتصال بالإنترنت'; });
         }
+        try { window.ymCheckUpdate = ymCheckUpdate; window.ymApplyUpdate = ymApplyUpdate; } catch (e) {}
 
         // (ancien bouton « تحديث التطبيق » supprimé — remplacé par un partage WhatsApp)
         function speakArabic(message) {
@@ -14894,5 +14895,11 @@ body.live-fs #live-screen #live-video{width:100%!important;height:100%!important
 #settings-modal .modal-buttons{position:sticky;bottom:0;background:#0e2a21;padding:12px 6px 6px;margin:10px -6px 0;z-index:5;border-top:1px solid rgba(212,175,55,.25);}
 body.theme-teal #settings-modal .modal-buttons{background:#fff !important;}
 </style>
+<script>
+(function(){
+    function hideApkBtn(){ try { if (typeof window.__APK_BUILD__ === 'number') { var a = document.getElementById('btn-apk-download'); if (a) a.style.display = 'none'; } } catch(e){} }
+    hideApkBtn(); setInterval(hideApkBtn, 1500);
+})();
+</script>
 </body>
 </html>
