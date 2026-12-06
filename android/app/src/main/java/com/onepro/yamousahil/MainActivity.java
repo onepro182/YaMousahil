@@ -11,19 +11,23 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
+import android.view.WindowManager;
 import android.webkit.DownloadListener;
 import android.webkit.GeolocationPermissions;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.Toast;
+import android.widget.FrameLayout;
 
 public class MainActivity extends Activity {
     private static final String HOME_URL = "https://yamousahil.pages.dev/";
     private static final String LOCAL_URL = "file:///android_asset/www/index.html";
     private WebView web;
     private boolean failedOver = false;
+    private View customView;
+    private WebChromeClient.CustomViewCallback customViewCallback;
+    private FrameLayout fullscreenContainer;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -32,8 +36,14 @@ public class MainActivity extends Activity {
         Window w = getWindow();
         w.setStatusBarColor(Color.rgb(11, 31, 24));
         w.setNavigationBarColor(Color.rgb(11, 31, 24));
+        FrameLayout root = new FrameLayout(this);
+        fullscreenContainer = new FrameLayout(this);
+        fullscreenContainer.setVisibility(View.GONE);
+        fullscreenContainer.setBackgroundColor(Color.BLACK);
         web = new WebView(this);
-        setContentView(web);
+        root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        root.addView(fullscreenContainer, new FrameLayout.LayoutParams(-1, -1));
+        setContentView(root);
         web.setBackgroundColor(Color.rgb(11, 31, 24));
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
@@ -49,6 +59,34 @@ public class MainActivity extends Activity {
             @Override
             public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
                 callback.invoke(origin, true, false);
+            }
+            @Override
+            public void onShowCustomView(View view, CustomViewCallback callback) {
+                if (customView != null) { callback.onCustomViewHidden(); return; }
+                customView = view;
+                customViewCallback = callback;
+                fullscreenContainer.addView(view, new FrameLayout.LayoutParams(-1, -1));
+                fullscreenContainer.setVisibility(View.VISIBLE);
+                web.setVisibility(View.GONE);
+                getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
+                getWindow().getDecorView().setSystemUiVisibility(
+                    View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                    | View.SYSTEM_UI_FLAG_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                    | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+            }
+            @Override
+            public void onHideCustomView() {
+                if (customView == null) return;
+                fullscreenContainer.removeView(customView);
+                fullscreenContainer.setVisibility(View.GONE);
+                customView = null;
+                web.setVisibility(View.VISIBLE);
+                getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+                getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+                if (customViewCallback != null) { try { customViewCallback.onCustomViewHidden(); } catch (Exception ignored) {} customViewCallback = null; }
             }
         });
         web.setWebViewClient(new WebViewClient() {
@@ -79,6 +117,18 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (customView != null && web != null) {
+            WebChromeClient client = null;
+            if (customViewCallback != null) { try { customViewCallback.onCustomViewHidden(); } catch (Exception ignored) {} }
+            fullscreenContainer.removeView(customView);
+            fullscreenContainer.setVisibility(View.GONE);
+            customView = null;
+            customViewCallback = null;
+            web.setVisibility(View.VISIBLE);
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+            getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+            return;
+        }
         if (web != null && web.canGoBack()) web.goBack(); else super.onBackPressed();
     }
 }

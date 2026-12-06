@@ -14835,5 +14835,35 @@ body.live-fs #live-screen #live-video{width:100%!important;height:100%!important
     }
 })();
 </script>
+<script>
+(function(){
+    if (window._ymBackInit) return; window._ymBackInit = true;
+    var home = document.getElementById('home-screen');
+    var screens = Array.prototype.slice.call(document.querySelectorAll('[id$="-screen"]'));
+    var current = null;
+    function vis(el){ try { return el && window.getComputedStyle(el).display !== 'none'; } catch(e){ return false; } }
+    function scan(){
+        var v = null, i;
+        for (i = 0; i < screens.length; i++) { if (vis(screens[i])) { v = screens[i]; break; } }
+        if (v !== current) {
+            current = v;
+            if (v && v !== home) { try { history.pushState({ymScreen: v.id}, ''); } catch(e){} }
+        }
+    }
+    try { history.replaceState({ymScreen: 'home-screen'}, ''); } catch(e){}
+    var mo = new MutationObserver(function(){ scan(); });
+    screens.forEach(function(el){ mo.observe(el, {attributes: true, attributeFilter: ['style', 'class']}); });
+    setInterval(scan, 700);
+    window.addEventListener('popstate', function(){
+        if (document.body.classList.contains('live-fs')) { document.body.classList.remove('live-fs'); return; }
+        if (current && current !== home && vis(current)) {
+            var b = current.querySelector('.back-btn');
+            if (b) { b.click(); return; }
+            current.style.display = 'none';
+            if (home) home.style.display = 'flex';
+        }
+    });
+})();
+</script>
 </body>
 </html>
