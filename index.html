@@ -3127,6 +3127,9 @@ body.is-mobile [id$="-screen"] .back-btn{display:none !important;}
 [id$="-screen"] .header-prayers > div:empty{display:none !important;}
 [id$="-screen"] .header-prayers .title-prayers{text-align:center !important;}
 [id$="-screen"] h1{text-align:center !important;}
+[id$="-screen"]:not(#home-screen) > header{display:flex;align-items:center;justify-content:center !important;text-align:center;}
+[id$="-screen"]:not(#home-screen) > header .back-btn,
+body.is-mobile [id$="-screen"]:not(#home-screen) > header .back-btn{display:none !important;}
 #others-screen{display:none;flex-direction:column;height:100%;width:100%;gap:15px;}
 </style>
 </head>
@@ -10999,7 +11002,12 @@ var kidsHifzScreen = document.getElementById('kids-hifz-screen');
     if (closeBtn) closeBtn.addEventListener('click', hide);
     modal.addEventListener('click', function (e) { if (e.target === modal) hide(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.classList.contains('open')) hide(); });
-    setTimeout(show, 900);
+    var SALAWAT_GAP_MS = 6 * 60 * 60 * 1000; // مرة كل 6 ساعات كحد أقصى
+    var _slLast = 0; try { _slLast = parseInt(localStorage.getItem('YaMousahil_salawat_last') || '0', 10) || 0; } catch (e) {}
+    if (Date.now() - _slLast > SALAWAT_GAP_MS) {
+        try { localStorage.setItem('YaMousahil_salawat_last', String(Date.now())); } catch (e) {}
+        setTimeout(show, 900);
+    }
 })();
 
         function showScreen(screenToShow) { if (typeof tajweedScreen !== 'undefined' && tajweedScreen && tajweedScreen.style.display !== 'none' && screenToShow !== tajweedScreen) { try { if (window.twAudioStopTajweed) window.twAudioStopTajweed(); } catch (e) {} } homeScreen.style.display = 'none'; if (screenToShow === homeScreen && typeof window.checkFridayKahf === 'function') setTimeout(window.checkFridayKahf, 400); prayersScreen.style.display = 'none'; radiomarocScreen.style.display = 'none'; quranradioScreen.style.display = 'none'; islamiyatScreen.style.display = 'none'; mosquesScreen.style.display = 'none'; asmaScreen.style.display = 'none'; liveScreen.style.display = 'none'; weatherScreen.style.display = 'none'; if (typeof mushafScreen!=='undefined' && mushafScreen) mushafScreen.style.display = 'none'; if (typeof fm6oaScreen!=='undefined' && fm6oaScreen) fm6oaScreen.style.display = 'none'; if (typeof kidsHifzScreen!=='undefined' && kidsHifzScreen) { kidsHifzScreen.style.display = 'none'; } try { if (typeof window._kidsStop === 'function' && screenToShow !== (typeof kidsHifzScreen!=='undefined' && kidsHifzScreen)) window._kidsStop(); } catch (e) {} if (wirdScreen) wirdScreen.style.display = 'none'; if (inheritanceScreen) inheritanceScreen.style.display = 'none'; if (pharmacyScreen) pharmacyScreen.style.display = 'none'; if (sihatarScreen) sihatarScreen.style.display = 'none'; if (typeof quranMenuScreen!=='undefined' && quranMenuScreen) quranMenuScreen.style.display = 'none'; if (typeof muhammadiScreen!=='undefined' && muhammadiScreen) muhammadiScreen.style.display = 'none'; if (typeof muallimScreen!=='undefined' && muallimScreen) muallimScreen.style.display = 'none'; if (typeof tajweedScreen!=='undefined' && tajweedScreen) tajweedScreen.style.display = 'none'; if (typeof duaKhatmScreen!=='undefined' && duaKhatmScreen) duaKhatmScreen.style.display = 'none'; navHome.classList.remove('active'); navPrayers.classList.remove('active'); if (screenToShow !== muallimScreen && typeof window._muallimStop === 'function') { try { window._muallimStop(); } catch (e) {} }
@@ -14805,14 +14813,48 @@ window.addEventListener('DOMContentLoaded', function () {
             var el = document.getElementById(id);
             if (el) holding.appendChild(el);
         });
-        if (grid && !document.getElementById('card-others')) {
-            var oc = document.createElement('div');
-            oc.className = 'app-card glass-btn';
-            oc.id = 'card-others';
-            oc.tabIndex = 0;
-            oc.innerHTML = '<span class="app-icon" style="font-size:1.6rem;display:inline-flex;align-items:center;justify-content:center;">\uD83E\uDDE9</span><span class="app-name">\u062A\u0637\u0628\u064A\u0642\u0627\u062A \u0623\u062E\u0631\u0649</span>';
-            oc.addEventListener('click', function () { if (window.ymShowOthers) window.ymShowOthers(); });
-            if (radiosTitle2) grid.insertBefore(oc, radiosTitle2); else grid.appendChild(oc);
+        if (grid && !document.getElementById('others-sec-title')) {
+            var st = document.createElement('div');
+            st.className = 'section-title';
+            st.id = 'others-sec-title';
+            st.setAttribute('data-section', 'others');
+            st.style.cssText = 'grid-column:1/-1;margin:2px 0 0;cursor:pointer;';
+            st.innerHTML = '<button type="button" class="sec-toggle" aria-label="\u0637\u064A/\u0641\u062A\u062D \u062A\u0637\u0628\u064A\u0642\u0627\u062A \u0623\u062E\u0631\u0649" aria-expanded="false" aria-controls="home-others-grid"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button><span>\u062A\u0637\u0628\u064A\u0642\u0627\u062A \u0623\u062E\u0631\u0649</span>';
+            var og = document.createElement('div');
+            og.id = 'home-others-grid';
+            og.style.display = 'contents';
+            [
+                ['card-hajj-umrah', '\uD83D\uDD4B', '\u0627\u0644\u062D\u062C \u0648 \u0627\u0644\u0639\u0645\u0631\u0629'],
+                ['card-mosques', '\uD83D\uDE4C', '\u0627\u0644\u0645\u0633\u0627\u062C\u062F \u0627\u0644\u0642\u0631\u064A\u0628\u0629 \u0645\u0646\u0643'],
+                ['card-quran-radio', '\uD83D\uDCFB', '\u0625\u0630\u0627\u0639\u0627\u062A \u0627\u0644\u0642\u0631\u0622\u0646'],
+                ['btn-radio-maroc', '\uD83C\uDF99', '\u0625\u0630\u0627\u0639\u0627\u062A \u0645\u063A\u0631\u0628\u064A\u0629'],
+                ['card-live', '\uD83D\uDCFA', '\u0628\u062B \u0645\u0628\u0627\u0634\u0631']
+            ].forEach(function (c) {
+                var d = document.createElement('div');
+                d.className = 'app-card glass-btn';
+                d.tabIndex = 0;
+                d.setAttribute('data-others-target', c[0]);
+                d.innerHTML = '<span class="app-icon" style="font-size:1.6rem;display:inline-flex;align-items:center;justify-content:center;">' + c[1] + '</span><span class="app-name">' + c[2] + '</span>';
+                d.addEventListener('click', function () {
+                    var t = document.getElementById(c[0]);
+                    if (t) t.click();
+                });
+                og.appendChild(d);
+            });
+            var OTH_KEY = 'YaMousahil_sec_collapsed_v2';
+            var othBtn = st.querySelector('.sec-toggle');
+            function othSet(collapsed) {
+                st.classList.toggle('collapsed', collapsed);
+                othBtn.setAttribute('aria-expanded', String(!collapsed));
+                og.classList.toggle('sec-hidden', collapsed);
+                try { var p = JSON.parse(localStorage.getItem(OTH_KEY) || '{}') || {}; p.others = collapsed; localStorage.setItem(OTH_KEY, JSON.stringify(p)); } catch (e) {}
+            }
+            st.addEventListener('click', function (e) { e.preventDefault(); othSet(!st.classList.contains('collapsed')); });
+            if (radiosTitle2) { grid.insertBefore(st, radiosTitle2); grid.insertBefore(og, radiosTitle2); } else { grid.appendChild(st); grid.appendChild(og); }
+            var othStart = true;
+            try { var pp = JSON.parse(localStorage.getItem(OTH_KEY) || '{}') || {}; if (Object.prototype.hasOwnProperty.call(pp, 'others')) othStart = !!pp.others; } catch (e) {}
+            othSet(othStart);
+            window.ymExpandOthers = function () { othSet(false); try { st.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} };
         }
         if (grid && !document.getElementById('card-khadamat-link')) {
             var a = document.createElement('a');
@@ -15082,12 +15124,13 @@ window.ymShowUpdateDialog = function (ver, apkUrl, forceApk) {
         if (qs) {
             try { localStorage.setItem('ym-web-full', '1'); } catch(e){}
             window.__ymEnterWeb = true;
-            var map = { others: 'card-others', hajj: 'card-hajj-umrah', mosques: 'card-mosques', quranradio: 'card-quran-radio', radiomaroc: 'btn-radio-maroc', live: 'card-live' };
-            var tid = map[qs];
-            if (tid) setTimeout(function(){
+            var map = { hajj: 'card-hajj-umrah', mosques: 'card-mosques', quranradio: 'card-quran-radio', radiomaroc: 'btn-radio-maroc', live: 'card-live' };
+            setTimeout(function(){
+                if (qs === 'others') { if (window.ymExpandOthers) window.ymExpandOthers(); return; }
+                var tid = map[qs];
+                if (!tid) return;
                 var el = document.getElementById(tid);
-                if (!el) return;
-                if (tid === 'card-others') { window.ymShowOthers(); } else { el.click(); }
+                if (el) el.click();
             }, 1500);
         }
     } catch (e) {}
