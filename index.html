@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <script>(function(){try{if(typeof window.__APK_BUILD__==='undefined'&&/; wv\)/.test(navigator.userAgent||'')){window.__APK_BUILD__=0;}}catch(e){}})();</script>
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -12480,7 +12481,7 @@ function notifyPrayer(prayerKey, isTest, mode) {
             } catch (e3) { return false; }
         };
         // Service Worker (notifications/alertes en arrière-plan quand possible)
-        var APP_VERSION = '2.3.1';
+        var APP_VERSION = '2.3.2';
         (function registerYaSw(){
             try {
                 if (!('serviceWorker' in navigator)) return;
@@ -12511,7 +12512,7 @@ function notifyPrayer(prayerKey, isTest, mode) {
             var st = document.getElementById('update-status');
             fetch('version.json?ts=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(j){
                 if (j && typeof window.__APK_BUILD__ === 'number' && j.apkMinBuild && j.apkMinBuild > window.__APK_BUILD__) {
-                    if (!manual) { try { if (window.ymShowUpdateDialog) window.ymShowUpdateDialog(j.version, j.apkUrl); } catch (e) {} }
+                    if (!manual) { try { if (window.ymShowUpdateDialog) window.ymShowUpdateDialog(j.version, j.apkUrl, true); } catch (e) {} }
                     if (st) st.innerHTML = 'تتوفر نسخة أحدث من التطبيق (' + (j.version||'') + ') — ثبّت آخر إصدار';
                     var b0 = document.getElementById('btn-check-update');
                     if (b0) { b0.textContent = '⬇ تحميل آخر إصدار'; b0.onclick = function(){ window.open(j.apkUrl || 'https://github.com/onepro182/YaMousahil/releases/latest/download/app-release.apk', '_blank'); }; }
@@ -14998,7 +14999,7 @@ body.landing-mode #landing-actions{display:flex;}
 </div>
 </div>
 <script>
-window.ymShowUpdateDialog = function (ver, apkUrl) {
+window.ymShowUpdateDialog = function (ver, apkUrl, forceApk) {
     try {
         if (typeof window.__APK_BUILD__ === 'number') { /* APK: still prompt; update applies via web reload */ }
         var d = document.getElementById('update-dialog');
@@ -15008,7 +15009,7 @@ window.ymShowUpdateDialog = function (ver, apkUrl) {
         var nb = document.getElementById('btn-update-now');
         nb.onclick = function () {
             d.style.display = 'none';
-            if (apkUrl && false) { window.open(apkUrl, '_blank'); return; }
+            if (forceApk && apkUrl) { window.open(apkUrl, '_blank'); return; }
             if (window.ymApplyUpdate) window.ymApplyUpdate(); else location.reload();
         };
         document.getElementById('btn-update-later').onclick = function () { d.style.display = 'none'; };

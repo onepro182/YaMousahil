@@ -1,11 +1,10 @@
 // YaMousahil Service Worker - offline cache + in-app updates
-const VERSION = '2.2.2';
+const VERSION = '2.3.2';
 const CACHE = 'yamousahil-' + VERSION;
 const SHELL = [
   './',
   'index.html',
   'manifest.webmanifest',
-  'version.json',
   'Logo.png',
   'pattern-star.svg',
   'assets/icons/icon-192.png',
@@ -15,6 +14,7 @@ const SHELL = [
 ];
 
 self.addEventListener('install', function (event) {
+  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE).then(function (cache) {
       return Promise.all(SHELL.map(function (u) {
@@ -51,8 +51,28 @@ self.addEventListener('fetch', function (event) {
   // Never cache live APIs or streams
   if (/open-meteo|er-api|gold-api|alquran\.cloud|mp3quran|overpass|nominatim|\.m3u8|youtube|googlevideo/.test(url.href)) return;
 
+  // version.json: always fresh, never cached
+  if (url.origin === location.origin && /version\.json/.test(url.pathname)) {
+    event.respondWith(fetch(req));
+    return;
+  }
+
+  // Navigations + index.html: network-first so updates arrive immediately
+  if (req.mode === 'navigate' || (url.origin === location.origin && /(^|\/)index\.html$/.test(url.pathname))) {
+    event.respondWith(
+      fetch(req).then(function (res) {
+        const copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put(req, copy); });
+        return res;
+      }).catch(function () {
+        return caches.match(req).then(function (m) { return m || caches.match('index.html'); });
+      })
+    );
+    return;
+  }
+
   // App data JSON: network-first, fall back to cache
-  if (url.origin === location.origin && /assets\/data\/.*\.json|version\.json/.test(url.pathname)) {
+  if (url.origin === location.origin && /assets\/data\/.*\.json/.test(url.pathname)) {
     event.respondWith(
       fetch(req).then(function (res) {
         const copy = res.clone();
