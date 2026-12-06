@@ -12521,7 +12521,7 @@ function notifyPrayer(prayerKey, isTest, mode) {
                     var b = document.getElementById('btn-check-update');
                     if (b) { b.textContent = '⬇ تثبيت التحديث'; b.onclick = ymApplyUpdate; }
                     if (window.__yaSwReg) window.__yaSwReg.update();
-                } else if (manual && st) { st.innerHTML = 'التطبيق مُحدَّث — الإصدار ' + APP_VERSION; }
+                } else if (manual && st) { st.innerHTML = 'تتوفر على آخر نسخة للبرنامج .. دعواتكم مع المطور .'; }
                 if (window.__yaSwReg) window.__yaSwReg.update();
             }).catch(function(){ if (manual && st) st.textContent = 'تعذر التحقق — تحقق من الاتصال بالإنترنت'; });
         }
