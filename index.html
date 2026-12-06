@@ -15208,6 +15208,7 @@ window.ymShowUpdateDialog = function (ver, apkUrl, forceApk) {
         backing = false;
         lastSeen = v;
     }
+    window.__ymNavDebug = function () { return { stack: stack.map(function (e) { return e.id; }), lastSeen: lastSeen && lastSeen.id }; };
     window.ymNavBack = function () {
         var prev = stack.pop();
         if (prev && prev.isConnected) {
@@ -15228,12 +15229,17 @@ window.ymShowUpdateDialog = function (ver, apkUrl, forceApk) {
     setInterval(scan, 500);
     lastSeen = visibleScreen();
     // after any screen back button runs (cleanup + its own navigation), redirect home-jumps to the real previous screen
-    document.querySelectorAll('[id$="-screen"] .back-btn').forEach(function (b) {
+    document.querySelectorAll('[id$="-screen"] .back-btn, [id$="-screen"] .tajweed-back-btn').forEach(function (b) {
         b.addEventListener('click', function () {
-            try {
-                var vis = visibleScreen();
-                if (vis === homeEl() && stack.length) window.ymNavBack();
-            } catch (e) {}
+            setTimeout(function () {
+                try {
+                    var prev = stack[stack.length - 1];
+                    if (prev && prev.isConnected) {
+                        var vis = visibleScreen();
+                        if (vis !== prev) window.ymNavBack();
+                    }
+                } catch (e) {}
+            }, 0);
         });
     });
     // bottom-nav destinations are top level: reset the stack
