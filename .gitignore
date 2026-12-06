@@ -1,3 +1,10 @@
 .cache/
 __pycache__/
 *.pyc
+
+# android build
+android/app/keystore.jks
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
