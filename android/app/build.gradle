@@ -6,6 +6,7 @@ def vCode = (System.getenv('APP_VERSION_CODE') ?: '1') as int
 android {
     namespace 'com.onepro.yamousahil'
     compileSdk 34
+    buildFeatures { buildConfig true }
     defaultConfig {
         applicationId 'com.onepro.yamousahil'
         minSdk 24
