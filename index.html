@@ -14868,7 +14868,8 @@ window.addEventListener('DOMContentLoaded', function () {
             a.rel = 'noopener';
             a.style.textDecoration = 'none';
             a.innerHTML = '<span class="app-icon" style="font-size:1.6rem;display:inline-flex;align-items:center;justify-content:center;">\ud83e\uddf0</span><span class="app-name">خدمات (تطبيق مستقل)</span>';
-            islInsert(a);
+            var og2 = document.getElementById('home-others-grid');
+            if (og2) og2.appendChild(a); else islInsert(a);
         }
     } catch (e) {}
 });
