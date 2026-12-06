@@ -3120,6 +3120,14 @@
         body.theme-teal .group-btn.active{ background:linear-gradient(135deg,#0e8f95 0%,#16b0b6 100%) !important; color:#fff !important; border-color:#0e8f95 !important; }
     </style>
     <!-- ASMA_END_STYLE -->
+<style>
+[id$="-screen"] .back-btn{display:none !important;}
+[id$="-screen"] .header-prayers{justify-content:center !important;}
+[id$="-screen"] .header-prayers > div:empty{display:none !important;}
+[id$="-screen"] .header-prayers .title-prayers{text-align:center !important;}
+[id$="-screen"] h1{text-align:center !important;}
+#others-screen{display:none;flex-direction:column;height:100%;width:100%;gap:15px;}
+</style>
 </head>
 <body>
     <audio id="adhan-audio" preload="none"></audio>
@@ -14786,6 +14794,25 @@ window.addEventListener('DOMContentLoaded', function () {
         });
         var svcTitle = document.querySelector('.section-title[data-section="services"]');
         if (svcTitle) svcTitle.style.display = 'none';
+        var radiosTitle2 = document.querySelector('.section-title[data-section="radios"]');
+        if (radiosTitle2) radiosTitle2.style.display = 'none';
+        var holding = document.createElement('div');
+        holding.id = 'others-holding';
+        holding.style.display = 'none';
+        document.body.appendChild(holding);
+        ['btn-radio-maroc', 'card-live', 'card-quran-radio', 'card-hajj-umrah', 'card-mosques'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) holding.appendChild(el);
+        });
+        if (grid && !document.getElementById('card-others')) {
+            var oc = document.createElement('div');
+            oc.className = 'app-card glass-btn';
+            oc.id = 'card-others';
+            oc.tabIndex = 0;
+            oc.innerHTML = '<span class="app-icon" style="font-size:1.6rem;display:inline-flex;align-items:center;justify-content:center;">\uD83E\uDDE9</span><span class="app-name">\u062A\u0637\u0628\u064A\u0642\u0627\u062A \u0623\u062E\u0631\u0649</span>';
+            oc.addEventListener('click', function () { if (window.ymShowOthers) window.ymShowOthers(); });
+            if (radiosTitle2) grid.insertBefore(oc, radiosTitle2); else grid.appendChild(oc);
+        }
         if (grid && !document.getElementById('card-khadamat-link')) {
             var a = document.createElement('a');
             a.className = 'app-card glass-btn';
@@ -15016,5 +15043,55 @@ window.ymShowUpdateDialog = function (ver, apkUrl, forceApk) {
     } catch (e) {}
 };
 </script>
+<div id="others-screen">
+<header class="header-prayers" style="justify-content:center;">
+<div class="title-prayers" style="text-align:center;">
+<h1 style="font-family:var(--font-quran);">تطبيقات أخرى</h1>
+<p>الحج والعمرة · المساجد · الإذاعات · البث المباشر</p>
+</div>
+</header>
+<div class="apps-grid" style="padding:0 4px;overflow-y:auto;align-content:start;">
+<div class="app-card glass-btn" tabindex="0" data-others-target="card-hajj-umrah"><span class="app-icon" style="font-size:1.6rem;display:inline-flex;align-items:center;justify-content:center;">🕋</span><span class="app-name">الحج و العمرة</span></div>
+<div class="app-card glass-btn" tabindex="0" data-others-target="card-mosques"><span class="app-icon" style="font-size:1.6rem;display:inline-flex;align-items:center;justify-content:center;">🕌</span><span class="app-name">المساجد القريبة منك</span></div>
+<div class="app-card glass-btn" tabindex="0" data-others-target="card-quran-radio"><span class="app-icon" style="font-size:1.6rem;display:inline-flex;align-items:center;justify-content:center;">📻</span><span class="app-name">إذاعات القرآن</span></div>
+<div class="app-card glass-btn" tabindex="0" data-others-target="btn-radio-maroc"><span class="app-icon" style="font-size:1.6rem;display:inline-flex;align-items:center;justify-content:center;">🎙</span><span class="app-name">إذاعات مغربية</span></div>
+<div class="app-card glass-btn" tabindex="0" data-others-target="card-live"><span class="app-icon" style="font-size:1.6rem;display:inline-flex;align-items:center;justify-content:center;">📺</span><span class="app-name">بث مباشر</span></div>
+</div>
+</div>
+<script>
+(function(){
+    var scr = document.getElementById('others-screen');
+    var home = document.getElementById('home-screen');
+    window.ymShowOthers = function(){
+        if (!scr) return;
+        if (home) home.style.display = 'none';
+        scr.style.display = 'flex';
+    };
+    if (scr) {
+        scr.querySelectorAll('[data-others-target]').forEach(function(b){
+            b.addEventListener('click', function(){
+                scr.style.display = 'none';
+                var t = document.getElementById(b.getAttribute('data-others-target'));
+                if (t) t.click();
+            });
+        });
+    }
+    try {
+        var qs = new URLSearchParams(location.search).get('screen');
+        if (qs) {
+            try { localStorage.setItem('ym-web-full', '1'); } catch(e){}
+            window.__ymEnterWeb = true;
+            var map = { others: 'card-others', hajj: 'card-hajj-umrah', mosques: 'card-mosques', quranradio: 'card-quran-radio', radiomaroc: 'btn-radio-maroc', live: 'card-live' };
+            var tid = map[qs];
+            if (tid) setTimeout(function(){
+                var el = document.getElementById(tid);
+                if (!el) return;
+                if (tid === 'card-others') { window.ymShowOthers(); } else { el.click(); }
+            }, 1500);
+        }
+    } catch (e) {}
+})();
+</script>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "90200a8f7220464eafee60c32742574e"}'></script>
 </body>
 </html>
