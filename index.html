@@ -15146,5 +15146,66 @@ window.ymShowUpdateDialog = function (ver, apkUrl, forceApk) {
 </script>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "90200a8f7220464eafee60c32742574e"}'></script>
 <script>try{if(!navigator.sendBeacon('https://capnoor-counter.sbmpr.workers.dev/hit?site=yamousahil'))fetch('https://capnoor-counter.sbmpr.workers.dev/hit?site=yamousahil').catch(function(){});}catch(e){}</script>
+<script>
+/* ===== Navigation stack: Back returns to the previous screen, one step at a time ===== */
+(function () {
+    if (window.__ymNavInit) return; window.__ymNavInit = true;
+    var stack = [];
+    var backing = false;
+    function homeEl() { return document.getElementById('home-screen'); }
+    function visibleScreen() {
+        try {
+            var list = document.querySelectorAll('[id$="-screen"]');
+            for (var i = 0; i < list.length; i++) {
+                if (window.getComputedStyle(list[i]).display !== 'none') return list[i];
+            }
+        } catch (e) {}
+        return null;
+    }
+    function track(target) {
+        var cur = visibleScreen();
+        var home = homeEl();
+        if (!cur || !target || cur === target) return;
+        if (target === home) return; // home stays the implicit bottom; stack kept for back-redirect
+        var idx = stack.indexOf(target);
+        if (idx >= 0) { stack.length = idx; return; } // backward nav to a stacked screen
+        if (cur !== home && stack[stack.length - 1] !== cur) stack.push(cur);
+    }
+    window.__ymNavPush = track;
+    var origShow = window.showScreen;
+    if (typeof origShow === 'function') {
+        window.showScreen = function (target) {
+            if (!backing) { try { track(target); } catch (e) {} }
+            backing = false;
+            return origShow.apply(this, arguments);
+        };
+    }
+    window.ymNavBack = function () {
+        var prev = stack.pop();
+        if (prev) {
+            backing = true;
+            try { window.showScreen(prev); return true; } catch (e) {}
+        }
+        return false;
+    };
+    // after any screen back button runs (cleanup + its own navigation), redirect home-jumps to the real previous screen
+    document.querySelectorAll('[id$="-screen"] .back-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+            try {
+                var vis = visibleScreen();
+                if (vis === homeEl() && stack.length) window.ymNavBack();
+            } catch (e) {}
+        });
+    });
+    // bottom-nav destinations are top level: reset the stack
+    ['nav-btn-home', 'nav-btn-prayers'].forEach(function (id) {
+        var n = document.getElementById(id);
+        if (n) n.addEventListener('click', function () { stack = []; });
+    });
+    // leaving the others page through its own back button empties the stack
+    var bo = document.getElementById('btn-back-from-others');
+    if (bo) bo.addEventListener('click', function () { stack = []; });
+})();
+</script>
 </body>
 </html>
