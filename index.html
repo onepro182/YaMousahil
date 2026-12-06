@@ -5694,7 +5694,8 @@
                                     <p class="about-desc" data-i18n="about_desc">اكتشف YaMousahil، التطبيق الذي يجمع روحانية القرآن الكريم والعبادة والأدوات الإيمانية، في تجربة رقمية متكاملة صُممت لتكون قريبة منك أينما كنت.</p>
                                     <div class="contact-info"><p class="about-credit">مع تحياتي: <strong>مهندس/ جمال ـ ح ـ</strong></p><p class="about-dua">نسألكم الدعاء 🤲</p><a href="assets/YaMousahil-latest.apk" download="YaMousahil-latest.apk" target="_blank" style="display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:8px 14px;border-radius:12px;border:1px solid var(--gold);background:rgba(212,175,55,0.12);color:#ffee9e;font-family:var(--font);font-weight:700;font-size:.85rem;text-decoration:none;">📲 تحميل أحدث إصدار من التطبيق (APK)</a></div>
                                     <div class="setting-row setting-row--inline" style="margin-top:12px;"><div class="setting-title">تحديث التطبيق</div><div class="toggle-group"><button type="button" class="group-btn" id="btn-check-update">🔄 البحث عن تحديث</button></div></div>
-                                    <div id="update-status" style="font-size:.85rem;color:var(--text-dim);text-align:center;margin:6px 0;">الإصدار الحالي: <b id="app-version">2.2.2</b></div>
+                                    <div id="update-status" style="font-size:.85rem;color:var(--text-dim);text-align:center;margin:6px 0;">الإصدار الحالي: <b id="app-version">2.3.0</b></div>
+                                    <div class="setting-row setting-row--inline"><div class="setting-title">تواصل مع المطوّر</div><div class="toggle-group"><a href="https://wa.me/212663319446" target="_blank" rel="noopener" class="group-btn" style="text-decoration:none;display:inline-block;">💬 واتساب</a></div></div>
                                     <div class="setting-row setting-row--inline"><div class="setting-title">سجل الأخطاء</div><div class="toggle-group"><button type="button" class="group-btn" id="btn-error-log">عرض (<span id="error-log-count">0</span>)</button><button type="button" class="group-btn" id="btn-error-clear">مسح</button></div></div>
                                     <pre id="error-log-view" style="display:none;max-height:160px;overflow:auto;font-size:.7rem;background:rgba(0,0,0,.3);padding:8px;border-radius:8px;direction:ltr;text-align:left;"></pre>
                                     <div class="about-actions">
@@ -12509,6 +12510,12 @@ function notifyPrayer(prayerKey, isTest, mode) {
         function ymCheckUpdate(manual){
             var st = document.getElementById('update-status');
             fetch('version.json?ts=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(j){
+                if (j && typeof window.__APK_BUILD__ === 'number' && j.apkMinBuild && j.apkMinBuild > window.__APK_BUILD__) {
+                    if (st) st.innerHTML = 'تتوفر نسخة أحدث من التطبيق (' + (j.version||'') + ') — ثبّت آخر إصدار';
+                    var b0 = document.getElementById('btn-check-update');
+                    if (b0) { b0.textContent = '⬇ تحميل آخر إصدار'; b0.onclick = function(){ window.open(j.apkUrl || 'https://github.com/onepro182/YaMousahil/releases/latest', '_blank'); }; }
+                    return;
+                }
                 if (j && j.version && j.version !== APP_VERSION) {
                     if (st) st.innerHTML = 'يتوفر إصدار جديد (' + j.version + ')';
                     var b = document.getElementById('btn-check-update');

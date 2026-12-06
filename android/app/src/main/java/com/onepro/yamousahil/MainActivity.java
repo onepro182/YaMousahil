@@ -99,6 +99,10 @@ public class MainActivity extends Activity {
                 }
             }
             @Override
+            public void onPageFinished(WebView view, String url) {
+                view.evaluateJavascript("try{window.__APK_BUILD__=" + BuildConfig.VERSION_CODE + ";}catch(e){}", null);
+            }
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri u = request.getUrl();
                 String s = u.toString();
