@@ -9,12 +9,69 @@
     <title>يا مسهّل | YA MOUSAHIL</title>
     <link rel="icon" type="image/png" href="Logo.png">
     <link rel="shortcut icon" type="image/png" href="Logo.png">
-    <link rel="apple-touch-icon" href="Logo.png">
+    <link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#062e21">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="يا مسهّل">
     <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Alexandria:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+    (function(){
+      var _cache = {};
+      function loadSeq(urls, done, fail){
+        var i = 0;
+        (function next(){
+          if (i >= urls.length) { done(); return; }
+          var u = urls[i++];
+          if (/\.css(\?|$)/.test(u)) {
+            var l = document.createElement('link'); l.rel='stylesheet'; l.href=u;
+            l.onload = function(){ next(); }; l.onerror = function(){ next(); };
+            document.head.appendChild(l);
+          } else {
+            var s = document.createElement('script'); s.src = u;
+            s.onload = function(){ next(); }; s.onerror = function(){ fail(new Error('load failed: '+u)); };
+            document.head.appendChild(s);
+          }
+        })();
+      }
+      window.ensureLeaflet = function(){
+        if (window.L) return Promise.resolve();
+        if (_cache.leaflet) return _cache.leaflet;
+        _cache.leaflet = new Promise(function(res, rej){
+          loadSeq(['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'],
+            function(){ window.L ? res() : rej(new Error('leaflet missing')); }, rej);
+        });
+        return _cache.leaflet;
+      };
+      window.ensureHls = function(){
+        if (window.Hls) return Promise.resolve();
+        if (_cache.hls) return _cache.hls;
+        _cache.hls = new Promise(function(res, rej){
+          loadSeq(['https://cdn.jsdelivr.net/npm/hls.js@1'],
+            function(){ window.Hls ? res() : rej(new Error('hls missing')); }, rej);
+        });
+        return _cache.hls;
+      };
+    })();
+    </script>
+    <script>
+    (function(){
+      var KEY = 'ym_error_log';
+      window.__ymLogError = function(type, msg){
+        try {
+          var a = JSON.parse(localStorage.getItem(KEY) || '[]');
+          a.push({ t: new Date().toISOString(), type: type, msg: String(msg == null ? '' : msg).slice(0, 300) });
+          if (a.length > 50) a = a.slice(-50);
+          localStorage.setItem(KEY, JSON.stringify(a));
+        } catch (e) {}
+      };
+      window.addEventListener('error', function(e){ window.__ymLogError('error', (e.message || '') + ' @ ' + (e.filename || '') + ':' + (e.lineno || '')); });
+      window.addEventListener('unhandledrejection', function(e){ window.__ymLogError('promise', e.reason && (e.reason.message || e.reason)); });
+    })();
+    </script>
     <style>
         :root {
             --bg-dark: #020d08; 
@@ -1383,6 +1440,9 @@
         .settings-header h2{color:var(--gold);font-size:1.5rem;}
         .settings-body{display:flex;height:560px;padding:20px;gap:20px;}
         .settings-sidebar{width:200px;display:flex;flex-direction:column;gap:5px;}
+        body.high-contrast{ --text-main:#ffffff !important; --text-dim:#eae4d0 !important; --gold:#ffd94d !important; --gold-light:#ffefa0 !important; }
+        body.high-contrast .glass-btn, body.high-contrast .app-card{ border-width:2px !important; }
+        body.high-contrast .setting-title, body.high-contrast .app-name{ color:#ffffff !important; }
         .nav-btn {background:transparent;border:1px solid transparent;color:var(--text-dim);padding:10px 15px;text-align:right;font-family:var(--font);font-size:.95rem;cursor:pointer;border-radius:6px;transition:all .2s;}
         .nav-btn:hover{background:rgba(255,255,255,0.05);}
         .nav-btn.active{color:var(--gold);border-color:var(--gold);font-weight:700;background:rgba(212,175,55,0.1);}
@@ -3336,7 +3396,7 @@
                                     <span class="app-name" data-i18n="card_live">بث مباشر</span>
                                 </div>
                                 <div class="app-card glass-btn" tabindex="0" id="card-quran-radio">
-                                    <img class="app-icon" src="https://cdn-icons-png.flaticon.com/512/3427/3427602.png" alt="إذاعات القرآن">
+                                    <img class="app-icon" src="assets/img/ext/58d485caacce.png" alt="إذاعات القرآن">
                                     <span class="app-name" data-i18n="card_quranRadio">📻 إذاعات القرآن</span>
                                 </div>
                                 </div>
@@ -3384,10 +3444,10 @@
                                     <span class="app-name" data-i18n="card_fm6oa">مواقيت الصلاة</span>
                                 </div>
                                 <div class="app-card glass-btn" tabindex="0" id="card-mosques">
-                                    <img class="app-icon" src="https://cdn-icons-png.flaticon.com/512/2838/2838912.png" alt="المساجد">
+                                    <img class="app-icon" src="assets/img/ext/bcd82d927f15.png" alt="المساجد">
                                     <span class="app-name" data-i18n="card_mosques">المساجد القريبة منك</span>
                                 </div>
-                                <div class="app-card glass-btn" tabindex="0" id="card-inheritance"><img class="app-icon" src="https://cdn-icons-png.flaticon.com/512/3135/3135679.png" alt="حساب المواريث"><span class="app-name" data-i18n="card_inheritance">حساب المواريث</span></div>
+                                <div class="app-card glass-btn" tabindex="0" id="card-inheritance"><img class="app-icon" src="assets/img/ext/3c75724d61ad.png" alt="حساب المواريث"><span class="app-name" data-i18n="card_inheritance">حساب المواريث</span></div>
                                 <div class="app-card glass-btn" tabindex="0" id="card-zakat" title="نصاب اليوم بعملتك وحسم الديون">
                                     <svg class="app-icon app-icon-3d" viewBox="0 0 64 64" role="img" aria-label="حاسبة الزكاة">
                                         <defs>
@@ -3415,7 +3475,7 @@
                                     </svg>
                                     <span class="app-name" data-i18n="card_zakat">حاسبة الزكاة</span>
                                 </div>
-                                <div class="app-card glass-btn" tabindex="0" id="card-fx" title="تحويل فوري بين 174 عملة">
+                                <div class="app-card glass-btn" tabindex="0" id="card-fx" title="تحويل فوري بين 174 عملة" style="display:none;">
                                     <svg class="app-icon app-icon-3d" viewBox="0 0 64 64" role="img" aria-label="محول العملات">
                                         <defs>
                                             <radialGradient id="fxBg" cx="0.35" cy="0.3" r="1">
@@ -3438,7 +3498,7 @@
                                     </svg>
                                     <span class="app-name" data-i18n="card_fx">محول العملات</span>
                                 </div>
-                                <div class="app-card glass-btn" tabindex="0" id="card-sihatar" title="دليل الخدمات الصحية">
+                                <div class="app-card glass-btn" tabindex="0" id="card-sihatar" title="دليل الخدمات الصحية" style="display:none;">
                                     <svg class="app-icon app-icon-3d" viewBox="0 0 64 64" role="img" aria-label="صحتي">
                                         <defs>
                                             <linearGradient id="q3dHealthBg" x1="0" y1="0" x2="0.35" y2="1">
@@ -3461,13 +3521,13 @@
                                     </svg>
                                     <span class="app-name" data-i18n="card_sihatar">صحتي</span>
                                 </div>
-                                <div class="app-card glass-btn" tabindex="0" id="card-weather">
-                                    <img class="app-icon" src="https://cdn-icons-png.flaticon.com/512/1146/1146869.png" alt="Météo" style="border-radius:8px;">
+                                <div class="app-card glass-btn" tabindex="0" id="card-weather" style="display:none;">
+                                    <img class="app-icon" src="assets/img/ext/151d6b14f7a1.png" alt="Météo" style="border-radius:8px;">
                                     <span class="app-name">Météo</span>
                                 </div>
                                 </div>
                                 <div class="app-card glass-btn" tabindex="0" id="card-surah-kahf" style="display:none;">
-                                    <img class="app-icon" src="https://s.cafebazaar.ir/images/icons/com.alquransharifmp3-38c31d1d-cc94-4b82-af78-1941aa9abed3_512x512.png?x-img=v1/resize,h_256,w_256,lossless_false/optimize" alt="المصحف المصور">
+                                    <img class="app-icon" src="assets/img/ext/b2ae603d4e71.png" alt="المصحف المصور">
                                     <span class="app-name">المصحف المصور</span></div><div class="app-card glass-btn" tabindex="0" id="card-tajweed" title="المصحف التجويد الملون برواية ورش" style="display:none;">
                     <svg class="app-icon app-icon-3d" viewBox="0 0 64 64" role="img" aria-label="مصحف التجويد برواية ورش">
                         <defs>
@@ -3599,8 +3659,10 @@
                         <div class="qibla-status">القبلة أمامك</div>
                         <div class="qibla-sub">تليس مواجهة: جنوب شرق 135°</div>
                         <button type="button" class="qibla-btn glass-btn">تغيير اتجاه الغرفة</button>
+                        <button type="button" class="qibla-btn glass-btn" id="btn-live-qibla" style="margin-top:8px;">🧭 تفعيل البوصلة الحية</button>
                     </div>
                     <div class="prayer-list" id="detailed-prayer-list"></div>
+                    <button type="button" id="btn-prayer-calendar" class="qibla-btn glass-btn" style="margin-top:10px;">📅 تقويم مواقيت الشهر</button>
                     <div class="mihrab-detail">
                         <div class="verse-arabic">إِنَّ الصَّلَاةَ كَانَتْ<br>عَلَى الْمُؤْمِنِينَ<br>كِتَابًا مَّوْقُوتًا</div>
                         <div class="verse-ref">النساء 103</div>
@@ -4611,6 +4673,15 @@
                             <div class="adhkar-cat-item live-empty" data-live="hajj" data-url="" data-embed="" data-name="بث الحج"><span class="cat-icon">📿</span><span>بث الحج</span><span class="live-empty-tag">قريباً</span></div>
                         </div>
                     </div>
+                    <button type="button" id="live-admin-toggle" class="file-btn" style="margin:8px 0;padding:8px 12px;border-radius:8px;border:1px solid var(--glass-border);background:var(--glass-bg);color:var(--text-dim);font-family:var(--font);font-size:.85rem;cursor:pointer;">⚙ إدارة القنوات</button>
+                    <div id="live-admin-panel" style="display:none;margin-bottom:10px;padding:10px;border-radius:10px;border:1px solid var(--glass-border);background:rgba(0,0,0,.25);">
+                        <div id="live-admin-list" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;"></div>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                            <input type="text" id="live-new-name" placeholder="اسم القناة" style="flex:1;min-width:120px;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#efe9dc;font-family:var(--font);font-size:.9rem;">
+                            <input type="url" id="live-new-url" placeholder="رابط القناة (YouTube أو m3u8)" style="flex:2;min-width:180px;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#efe9dc;font-family:var(--font);font-size:.9rem;">
+                            <button type="button" id="btn-live-add" class="file-btn" style="padding:8px 14px;border-radius:8px;border:1px solid var(--gold);background:rgba(212,175,55,.2);color:#ffe9a8;font-family:var(--font);cursor:pointer;">إضافة</button>
+                        </div>
+                    </div>
                     <div class="live-player-area glass-btn">
                         <div class="live-player-head"><img id="live-poster" src="https://makkahlive.org/posters/makkah.webp" alt="القناة"><span id="live-title" class="live-name">الحرم المكي</span><button type="button" class="live-mihrab-btn" id="live-mihrab-btn" aria-label="الوقت المتبقي حتى الصلاة" title="الوقت المتبقي حتى الصلاة"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11.2C4 7.6 7.6 5 12 5s8 2.6 8 6.2V20"/><path d="M8.6 20v-7.1c0-1.9 1.6-3.4 3.4-3.4s3.4 1.5 3.4 3.4V20"/><path d="M2.5 20h19"/></svg></button></div>
                         <div class="live-countdown">⏳ الوقت المتبقي حتى صلاة <b id="live-next-name">—</b> : <b id="live-countdown" class="live-cd-num">--:--:--</b> <span style="opacity:.8">(موعدها <span id="live-next-time">--:--</span>)</span></div>
@@ -5553,11 +5624,23 @@
                       <span aria-hidden="true">🔍</span>
                       <input type="search" id="asma-search-input" placeholder="ابحث عن اسم من أسماء الله الحسنى…" autocomplete="off" aria-label="بحث في أسماء الله الحسنى">
                     </div>
+                    <div style="display:flex;justify-content:center;">
+                      <button type="button" id="btn-auto-asma" class="file-btn" style="padding:10px 18px;border-radius:10px;border:1px solid var(--gold);background:rgba(212,175,55,.15);color:#ffe9a8;font-family:var(--font);font-size:1rem;cursor:pointer;">▶ تشغيل تلقائي</button>
+                    </div>
                     <main id="asma-grid" class="asma-grid"></main>
                 </div>
 
             </div>
 
+            <div class="modal-overlay" id="prayer-calendar-modal">
+                <div class="settings-container" style="max-width:660px;width:94%;max-height:82vh;overflow:auto;padding:16px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                        <h2 style="font-size:1.2rem;color:var(--gold);">📅 تقويم مواقيت الشهر</h2>
+                        <button type="button" class="tajweed-ico" id="btn-close-calendar" aria-label="إغلاق">✕</button>
+                    </div>
+                    <div id="prayer-calendar-body" style="overflow-x:auto;"></div>
+                </div>
+            </div>
             <!-- MODAL PARAMÈTRES -->
             <div class="modal-overlay" id="settings-modal">
                 <div class="settings-container">
@@ -5599,7 +5682,7 @@
                             </div>
                             <div class="settings-pane" id="pane-radio"><div class="setting-row"><div class="setting-title">إذاعة القرآن</div><label class="switch"><input type="checkbox"><span class="slider"></span></label></div></div>
                             <div class="settings-pane" id="pane-display"><div class="setting-row setting-row--inline"><div class="setting-title" data-i18n="set_theme">المظهر (السمة)</div><div class="toggle-group" id="set-theme"><button type="button" class="group-btn" data-value="default" data-i18n="theme_default">الافتراضي (أخضر وذهبي)</button><button type="button" class="group-btn" data-value="teal" data-i18n="theme_teal">فيروزي SmartDoc</button><button type="button" class="group-btn" data-value="blue" data-i18n="theme_blue">أزرق احترافي</button><button type="button" class="group-btn" data-value="gold" data-i18n="theme_gold">ذهبي ملكي</button><button type="button" class="group-btn" data-value="rose" data-i18n="theme_rose">وردي عصري</button></div></div><div class="setting-row"><div class="setting-title" data-i18n="set_clock">الساعة</div><div class="toggle-group" id="set-clock"><button type="button" class="group-btn" data-value="12">12 <span data-i18n="hour_suffix">س</span></button><button type="button" class="group-btn active" data-value="24">24 <span data-i18n="hour_suffix">س</span></button></div></div><div class="setting-duo"><label class="setting-duo-tile" for="set-seconds"><div class="setting-duo-label" data-i18n="set_seconds">إظهار الثواني</div><span class="switch"><input type="checkbox" id="set-seconds"><span class="slider"></span></span></label><label class="setting-duo-tile" for="set-gregorian"><div class="setting-duo-label" data-i18n="set_gregorian">عرض التاريخ الميلادي</div><span class="switch"><input type="checkbox" id="set-gregorian" checked><span class="slider"></span></span></label></div><div class="setting-duo"><label class="setting-duo-tile" for="set-gmt"><div class="setting-duo-label" data-i18n="set_gmt">المنطقة الزمنية (GMT)</div><select id="set-gmt" class="setting-select setting-duo-select"><option value="auto" selected data-i18n="gmt_auto">تلقائي (توقيت الجهاز)</option>
-                              <option value="ma" data-i18n="gmt_ma">توقيت المغرب الرسمي</option><option value="-12">GMT-12</option><option value="-11">GMT-11</option><option value="-10">GMT-10</option><option value="-9">GMT-9</option><option value="-8">GMT-8</option><option value="-7">GMT-7</option><option value="-6">GMT-6</option><option value="-5">GMT-5</option><option value="-4">GMT-4</option><option value="-3">GMT-3</option><option value="-2">GMT-2</option><option value="-1">GMT-1</option><option value="0">GMT</option><option value="1">GMT+1</option><option value="2">GMT+2</option><option value="3">GMT+3</option><option value="4">GMT+4</option><option value="5">GMT+5</option><option value="6">GMT+6</option><option value="7">GMT+7</option><option value="8">GMT+8</option><option value="9">GMT+9</option><option value="10">GMT+10</option><option value="11">GMT+11</option><option value="12">GMT+12</option></select><div class="setting-hint" id="set-gmt-hint">—</div></label><label class="setting-duo-tile" for="set-theme"><div class="setting-duo-label" data-i18n="set_theme">المظهر (السمة)</div><select id="set-theme" class="setting-select setting-duo-select"><option value="default" data-i18n="theme_default">الافتراضي (أخضر وذهبي)</option><option value="blue" data-i18n="theme_blue">أزرق احترافي</option><option value="gold" data-i18n="theme_gold">ذهبي ملكي</option><option value="rose" data-i18n="theme_rose">وردي عصري</option></select></label></div><div class="setting-row"><div class="setting-title" data-i18n="set_lang">اللغة</div><div class="toggle-group" id="set-lang"><button type="button" class="group-btn active" data-value="ar">العربية</button><button type="button" class="group-btn" data-value="fr">Français</button></div></div></div>
+                              <option value="ma" data-i18n="gmt_ma">توقيت المغرب الرسمي</option><option value="-12">GMT-12</option><option value="-11">GMT-11</option><option value="-10">GMT-10</option><option value="-9">GMT-9</option><option value="-8">GMT-8</option><option value="-7">GMT-7</option><option value="-6">GMT-6</option><option value="-5">GMT-5</option><option value="-4">GMT-4</option><option value="-3">GMT-3</option><option value="-2">GMT-2</option><option value="-1">GMT-1</option><option value="0">GMT</option><option value="1">GMT+1</option><option value="2">GMT+2</option><option value="3">GMT+3</option><option value="4">GMT+4</option><option value="5">GMT+5</option><option value="6">GMT+6</option><option value="7">GMT+7</option><option value="8">GMT+8</option><option value="9">GMT+9</option><option value="10">GMT+10</option><option value="11">GMT+11</option><option value="12">GMT+12</option></select><div class="setting-hint" id="set-gmt-hint">—</div></label><label class="setting-duo-tile" for="set-theme"><div class="setting-duo-label" data-i18n="set_theme">المظهر (السمة)</div><select id="set-theme" class="setting-select setting-duo-select"><option value="default" data-i18n="theme_default">الافتراضي (أخضر وذهبي)</option><option value="blue" data-i18n="theme_blue">أزرق احترافي</option><option value="gold" data-i18n="theme_gold">ذهبي ملكي</option><option value="rose" data-i18n="theme_rose">وردي عصري</option></select></label></div><div class="setting-row"><div class="setting-title" data-i18n="set_lang">اللغة</div><div class="toggle-group" id="set-lang"><button type="button" class="group-btn active" data-value="ar">العربية</button><button type="button" class="group-btn" data-value="fr">Français</button></div></div><div class="setting-row setting-row--inline"><div class="setting-title">حجم الخط</div><div class="toggle-group" id="set-fontsize"><button type="button" class="group-btn" data-value="90">صغير</button><button type="button" class="group-btn" data-value="100">عادي</button><button type="button" class="group-btn" data-value="115">كبير</button><button type="button" class="group-btn" data-value="130">كبير جداً</button></div></div><div class="setting-duo"><label class="setting-duo-tile" for="set-contrast"><div class="setting-duo-label">وضع التباين العالي</div><span class="switch"><input type="checkbox" id="set-contrast"><span class="slider"></span></span></label></div></div>
                             <div class="settings-pane" id="pane-about">
                                 <div class="about-content about-about">
                                     <div class="share-logo-wrap">
@@ -5609,6 +5692,10 @@
                                     <p class="about-tagline" data-i18n="about_tagline">رفيقك الرقمي للقرآن الكريم والعبادة والخدمات اليومية</p>
                                     <p class="about-desc" data-i18n="about_desc">اكتشف YaMousahil، التطبيق الذي يجمع بين روحانية القرآن الكريم وسهولة الوصول إلى الخدمات الإيمانية والصحية واليومية، في تجربة رقمية متكاملة صُممت لتكون قريبة منك أينما كنت.</p>
                                     <div class="contact-info"><p class="about-credit">مع تحياتي: <strong>مهندس/ جمال ـ ح ـ</strong></p><p class="about-dua">نسألكم الدعاء 🤲</p><a href="assets/YaMousahil-latest.apk" download="YaMousahil-latest.apk" target="_blank" style="display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:8px 14px;border-radius:12px;border:1px solid var(--gold);background:rgba(212,175,55,0.12);color:#ffee9e;font-family:var(--font);font-weight:700;font-size:.85rem;text-decoration:none;">📲 تحميل أحدث إصدار من التطبيق (APK)</a></div>
+                                    <div class="setting-row setting-row--inline" style="margin-top:12px;"><div class="setting-title">تحديث التطبيق</div><div class="toggle-group"><button type="button" class="group-btn" id="btn-check-update">🔄 البحث عن تحديث</button></div></div>
+                                    <div id="update-status" style="font-size:.85rem;color:var(--text-dim);text-align:center;margin:6px 0;">الإصدار الحالي: <b id="app-version">2.0.0</b></div>
+                                    <div class="setting-row setting-row--inline"><div class="setting-title">سجل الأخطاء</div><div class="toggle-group"><button type="button" class="group-btn" id="btn-error-log">عرض (<span id="error-log-count">0</span>)</button><button type="button" class="group-btn" id="btn-error-clear">مسح</button></div></div>
+                                    <pre id="error-log-view" style="display:none;max-height:160px;overflow:auto;font-size:.7rem;background:rgba(0,0,0,.3);padding:8px;border-radius:8px;direction:ltr;text-align:left;"></pre>
                                     <div class="about-actions">
                                         <a class="share-wa-btn" href="https://wa.me/?text=YaMousahil%20%E2%80%94%20%D9%85%D9%88%D8%A7%D9%82%D9%8A%D8%AA%20%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%A9%20%D9%88%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86%20%D9%88%D8%A7%D9%84%D8%A3%D8%B0%D9%83%D8%A7%D8%B1%0Ahttps%3A%2F%2Fonepro182.github.io%2FYaMousahil%2F" target="_blank" rel="noopener" title="مشاركة عبر واتساب">
                                             <span class="share-wa-ico" aria-hidden="true">
@@ -6706,40 +6793,40 @@ document.getElementById('adhkar-search-btn').onclick = () => { currentAdhkarSear
         // Tous les récitateurs — photos: surahquran.com · audio: mp3quran.net (sourate complète) + alquran.cloud
         const QP_RECITERS = [
             // قرّاء ورش عن نافع (أول القائمة)
-            { name:'ياسين الجزائري', photo:'https://i.pinimg.com/564x/47/26/1a/47261a9e304a8aa18e94d7bb67baa6db.jpg', mq:14 },
+            { name:'ياسين الجزائري', photo:'assets/img/ext/d9b1c5c38b2d.jpg', mq:14 },
             { name:'هشام الهراز', mq:305 },
-            { name:'العيون الكوشي', photo:'https://i.pinimg.com/564x/ef/cf/7f/efcf7f30467f6962fd15fa34f2a417cc.jpg', mq:16 },
-            { name:'عمر القزابري', photo:'https://i.pinimg.com/564x/0b/62/75/0b6275b2341fcb087fb9a3de47463c1a.jpg', mq:80 },
-            { name:'أحمد العجمي', photo:'https://i.pinimg.com/564x/b1/9f/03/b19f03a9f2f09c46afbfd4f03727aee7.jpg', mq:5 },
-            { name:'إبراهيم الأخضر', photo:'https://i.pinimg.com/564x/95/e4/90/95e490b6c075566f62197da844dae903.jpg', mq:1 },
-            { name:'بندر بليلة', photo:'https://i.pinimg.com/564x/3e/27/fa/3e27fa5bbbd4d19ee2f4b4975224913e.jpg', mq:217 },
-            { name:'خالد الجليل', photo:'https://i.pinimg.com/564x/9b/26/36/9b2636f5bbf7ef72abdb817018e96a4d.jpg', mq:20 },
-            { name:'حاتم فريد الواعر', photo:'https://i.pinimg.com/564x/0f/bb/7c/0fbb7c82582d4b6dbd9f1defa261b6d1.jpg', mq:163 },
-            { name:'خليفة الطنيجي', photo:'https://i.pinimg.com/564x/56/1b/17/561b17211f66cfb725f12b5fca5312d3.jpg', mq:24 },
-            { name:'سعد الغامدي', photo:'https://i.pinimg.com/564x/85/27/cf/8527cf694f379425e43b9a4fe54b6cfb.jpg', mq:30 },
-            { name:'سعود الشريم', photo:'https://i.pinimg.com/564x/ad/79/67/ad79679d76062df7166c6e2f52d397d6.jpg', mq:31 },
-            { name:'أبو بكر الشاطري', photo:'https://i.pinimg.com/564x/d6/c6/33/d6c633aadb82ce2d974d1147ed071090.jpg', mq:4 },
-            { name:'صلاح بوخاطر', photo:'https://s-media-cache-ak0.pinimg.com/564x/24/60/63/246063b8cd37a179fd261f0c40c57ef0.jpg', mq:46 },
-            { name:'عبد الباسط عبد الصمد', photo:'https://i.pinimg.com/564x/52/95/ae/5295ae7c08e4ebdc7eda3ddb5c6c0a19.jpg', mq:51 },
-            { name:'عبد الرحمن العوسي', photo:'https://i.pinimg.com/564x/8f/95/8e/8f958ed8cbafc0c0dcf5c58e3c001221.jpg', mq:225 },
-            { name:'عبد الرشيد صوفي', photo:'https://i.pinimg.com/564x/80/56/ee/8056ee030160e5c7216811b7b209343c.jpg', mq:64 },
-            { name:'عبدالعزيز الزهراني', photo:'https://i.pinimg.com/564x/9d/c5/05/9dc505f34c6e9de25e3ee21895712283.jpg', mq:56 },
-            { name:'عبدالله بصفر', photo:'https://i.pinimg.com/236x/f5/7b/a1/f57ba14ba4844cee88cdf7cfb2b06510.jpg', mq:60 },
-            { name:'عبدالله الجهني', photo:'https://i.pinimg.com/564x/aa/4d/0b/aa4d0b16c5fbc41efcd692947a4d75ad.jpg', mq:62 },
-            { name:'علي الحذيفي', photo:'https://s-media-cache-ak0.pinimg.com/564x/96/3d/1e/963d1e668b2d18aeb0e46ae657b5affa.jpg', mq:74 },
-            { name:'علي جابر', photo:'https://i.pinimg.com/564x/61/a3/15/61a31568e91191aaff40e0a24492850c.jpg', mq:76 },
-            { name:'فارس عباد', photo:'https://s-media-cache-ak0.pinimg.com/564x/2b/28/ae/2b28aef3f9678b7cd89315d5ffceba2f.jpg', mq:81 },
-            { name:'ماهر المعيقلي', photo:'https://s-media-cache-ak0.pinimg.com/564x/ab/cc/99/abcc9949d0419ef1f0963a54aef06397.jpg', mq:102 },
-            { name:'محمد أيوب', photo:'https://i.pinimg.com/564x/ec/f7/aa/ecf7aa757a458dd7762e6d8c94d5c6e3.jpg', mq:109 },
-            { name:'محمد المحيسني', photo:'https://i.pinimg.com/564x/27/45/cc/2745ccba8fd20ccc545fda3618986a0c.jpg', mq:108 },
-            { name:'محمد جبريل', photo:'https://i.pinimg.com/564x/fe/69/9e/fe699e3970550240fb078ee720773db4.jpg', mq:111 },
-            { name:'محمد صديق المنشاوي', photo:'https://i.pinimg.com/564x/21/76/8d/21768d297bd3460f7339b7b755f53d03.jpg', mq:112 },
-            { name:'محمود خليل الحصري', photo:'https://i.pinimg.com/564x/3f/da/7e/3fda7ed5056347e700cac64d07e164c3.jpg', mq:118 },
-            { name:'مشاري العفاسي', photo:'https://i.pinimg.com/564x/0a/40/9e/0a409ef09a55700877c20d7195fe9126.jpg', ed:'ar.alafasy' },
-            { name:'ناصر القطامي', photo:'https://i.pinimg.com/564x/52/de/a5/52dea5b5ce9ea312315229b0bde677cd.jpg', mq:86 },
-            { name:'وديع اليمني', photo:'https://i.pinimg.com/564x/e9/9e/90/e99e9020d1d7cd27beaaed7010086d4a.jpg', mq:219 },
-            { name:'ياسر الدوسري', photo:'https://s-media-cache-ak0.pinimg.com/564x/32/3e/17/323e173f4833680898f51240bedd4973.jpg', mq:92 },
-            { name:'عبدالرحمن السديس', photo:'https://i.pinimg.com/736x/b6/bf/ad/b6bfad7d165c4202404ab150e3a627dc.jpg', ed:'ar.abdurrahmaansudais' },
+            { name:'العيون الكوشي', photo:'assets/img/ext/699f78b32f89.jpg', mq:16 },
+            { name:'عمر القزابري', photo:'assets/img/ext/74c92ac05596.jpg', mq:80 },
+            { name:'أحمد العجمي', photo:'assets/img/ext/b5059e9e5b5d.jpg', mq:5 },
+            { name:'إبراهيم الأخضر', photo:'assets/img/ext/d314ececadf4.jpg', mq:1 },
+            { name:'بندر بليلة', photo:'assets/img/ext/b7e647b96598.jpg', mq:217 },
+            { name:'خالد الجليل', photo:'assets/img/ext/a9353ea929db.jpg', mq:20 },
+            { name:'حاتم فريد الواعر', photo:'assets/img/ext/6eacec110586.jpg', mq:163 },
+            { name:'خليفة الطنيجي', photo:'assets/img/ext/0b73701c1807.jpg', mq:24 },
+            { name:'سعد الغامدي', photo:'assets/img/ext/99eb30a152e2.jpg', mq:30 },
+            { name:'سعود الشريم', photo:'assets/img/ext/aa4bad7d2d28.jpg', mq:31 },
+            { name:'أبو بكر الشاطري', photo:'assets/img/ext/50c4b6133f72.jpg', mq:4 },
+            { name:'صلاح بوخاطر', photo:'assets/img/ext/22dc6f4737e6.jpg', mq:46 },
+            { name:'عبد الباسط عبد الصمد', photo:'assets/img/ext/6d444954bca9.jpg', mq:51 },
+            { name:'عبد الرحمن العوسي', photo:'assets/img/ext/688a2b0d109f.jpg', mq:225 },
+            { name:'عبد الرشيد صوفي', photo:'assets/img/ext/ffc7c8e5aba6.jpg', mq:64 },
+            { name:'عبدالعزيز الزهراني', photo:'assets/img/ext/915918f0307c.jpg', mq:56 },
+            { name:'عبدالله بصفر', photo:'assets/img/ext/988225b8c867.jpg', mq:60 },
+            { name:'عبدالله الجهني', photo:'assets/img/ext/7f5c8f4887f2.jpg', mq:62 },
+            { name:'علي الحذيفي', photo:'assets/img/ext/16f7a6635cbc.jpg', mq:74 },
+            { name:'علي جابر', photo:'assets/img/ext/1c1fe9716751.jpg', mq:76 },
+            { name:'فارس عباد', photo:'assets/img/ext/6edc524d9914.jpg', mq:81 },
+            { name:'ماهر المعيقلي', photo:'assets/img/ext/4a8d2a4f21c4.jpg', mq:102 },
+            { name:'محمد أيوب', photo:'assets/img/ext/6c430df1319d.jpg', mq:109 },
+            { name:'محمد المحيسني', photo:'assets/img/ext/5f1de8b78d0d.jpg', mq:108 },
+            { name:'محمد جبريل', photo:'assets/img/ext/5c44bd483952.jpg', mq:111 },
+            { name:'محمد صديق المنشاوي', photo:'assets/img/ext/b70e2929e1ca.jpg', mq:112 },
+            { name:'محمود خليل الحصري', photo:'assets/img/ext/83b3778aad26.jpg', mq:118 },
+            { name:'مشاري العفاسي', photo:'assets/img/ext/1fa892e195f5.jpg', ed:'ar.alafasy' },
+            { name:'ناصر القطامي', photo:'assets/img/ext/a2a64d07ea37.jpg', mq:86 },
+            { name:'وديع اليمني', photo:'assets/img/ext/5443c98dd091.jpg', mq:219 },
+            { name:'ياسر الدوسري', photo:'assets/img/ext/5de825c39059.jpg', mq:92 },
+            { name:'عبدالرحمن السديس', photo:'assets/img/ext/9ed47188b7fe.jpg', ed:'ar.abdurrahmaansudais' },
             { name:'أيمن سويد', ed:'ar.aymanswoaid' },
             { name:'هاني الرفاعي', ed:'ar.hanirifai' }
         ];
@@ -6984,7 +7071,7 @@ var gender = 'male';
             clearAsmaPlaying();
             if (resetBtn !== false) {
                 var b = document.getElementById('btn-auto-asma');
-                if (b) b.textContent = '▶ Lecture auto';
+                if (b) b.textContent = '▶ تشغيل تلقائي';
                 var grid = document.getElementById('asma-grid');
                 if (grid && asmaHighlightIdx >= 0) { grid.children[asmaHighlightIdx].style.outline = ''; asmaHighlightIdx = -1; }
             }
@@ -6993,7 +7080,7 @@ var gender = 'male';
         function playAsmaAuto(i) {
             if (!asmaAuto) return;
             var grid = document.getElementById('asma-grid');
-            if (i >= ASMA.length) { clearAsmaPlaying(); asmaHighlightIdx = -1; asmaAuto = false; var b=document.getElementById('btn-auto-asma'); if(b) b.textContent='▶ Lecture auto'; return; }
+            if (i >= ASMA.length) { clearAsmaPlaying(); asmaHighlightIdx = -1; asmaAuto = false; var b=document.getElementById('btn-auto-asma'); if(b) b.textContent='▶ تشغيل تلقائي'; return; }
             if (grid) {
                 asmaHighlightIdx = i;
                 markAsmaPlaying(ASMA[i].ar);
@@ -7008,7 +7095,7 @@ var gender = 'male';
             if (asmaAuto) { asmaAutoStop(true); return; }
             asmaAuto = true;
             var b = document.getElementById('btn-auto-asma');
-            if (b) b.textContent = '⏸ Arrêter';
+            if (b) b.textContent = '⏸ إيقاف';
             playAsmaAuto(0);
         };
         // Exposer globalement pour les onclick/onchange inline (sinon ReferenceError)
@@ -8039,14 +8126,14 @@ var gender = 'male';
             pharms.forEach(p => {
                 const km = p.dist < 1 ? (p.dist*1000).toFixed(0)+' م' : p.dist.toFixed(2)+' كم';
                 const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`;
-                const phoneLink = p.phone ? `<a href="tel:${p.phone.replace(/\s+/g,'')}" style="color:var(--gold);text-decoration:none;">📞 ${p.phone}</a>` : '';
-                const marker = L.marker([p.lat,p.lon]).addTo(pharmacyMap).bindPopup(`<b>${p.name}</b><br>${km}${p.phone?'<br>'+p.phone:''}<br><a href="${gmaps}" target="_blank">الاتجاهات</a>`);
+                const phoneLink = p.phone ? `<a href="tel:${escapeHtml(p.phone.replace(/\s+/g,''))}" style="color:var(--gold);text-decoration:none;">📞 ${escapeHtml(p.phone)}</a>` : '';
+                const marker = L.marker([p.lat,p.lon]).addTo(pharmacyMap).bindPopup(`<b>${escapeHtml(p.name)}</b><br>${km}${p.phone?'<br>'+escapeHtml(p.phone):''}<br><a href="${gmaps}" target="_blank" rel="noopener">الاتجاهات</a>`);
                 pharmacyMarkers.push(marker);
                 const item = document.createElement('div');
                 item.className = 'glass-btn';
                 item.style.cssText = 'padding:10px 12px;margin:8px 0;border-radius:10px;cursor:pointer;border:1px solid rgba(212,175,55,0.18);';
-                item.innerHTML = `<div style="font-weight:700;color:var(--gold);margin-bottom:4px;">${p.name}</div>`
-                    + `<div style="font-size:.85rem;color:var(--text-dim);line-height:1.7;">📍 ${km}${p.addr?' — '+p.addr:''}</div>`
+                item.innerHTML = `<div style="font-weight:700;color:var(--gold);margin-bottom:4px;">${escapeHtml(p.name)}</div>`
+                    + `<div style="font-size:.85rem;color:var(--text-dim);line-height:1.7;">📍 ${km}${p.addr?' — '+escapeHtml(p.addr):''}</div>`
                     + (phoneLink?`<div style="font-size:.85rem;margin-top:4px;">${phoneLink}</div>`:'')
                     + `<div style="margin-top:6px;"><a href="${gmaps}" target="_blank" rel="noopener" style="color:var(--gold);font-size:.85rem;text-decoration:underline;">🧭 الاتجاهات</a></div>`;
                 item.onclick = () => { pharmacyMap.setView([p.lat,p.lon], 17); marker.openPopup(); };
@@ -9212,8 +9299,10 @@ var gender = 'male';
         document.getElementById('card-mosques').onclick = () => {
             if (radioPlaying) stopRadio(); if (marocPlaying) stopMarocPlayer();
             showScreen(mosquesScreen);
-            setTimeout(() => { initMosqueMap(); if (mosqueMap) mosqueMap.invalidateSize(); findNearbyMosques(); }, 100);
-            setTimeout(() => { if (mosqueMap) mosqueMap.invalidateSize(); }, 500);
+            ensureLeaflet().then(() => {
+                setTimeout(() => { initMosqueMap(); if (mosqueMap) mosqueMap.invalidateSize(); findNearbyMosques(); }, 100);
+                setTimeout(() => { if (mosqueMap) mosqueMap.invalidateSize(); }, 500);
+            }).catch(() => { var ml = document.getElementById('mosques-list'); if (ml) ml.innerHTML = '<div style="padding:16px;text-align:center;color:var(--text-dim);">تعذر تحميل الخريطة — تحقق من الاتصال بالإنترنت.</div>'; });
         };
         // infobulle avec le libelle complet (les libelles des boutons sont tronques sur 1 ligne)
         (function(){
@@ -10017,13 +10106,15 @@ var gender = 'male';
             if (hls) { hls.destroy(); hls = null; }
             radioAudio.pause(); radioAudio.src = "";
             if (station.url.endsWith('.m3u8')) {
-                if (Hls.isSupported()) {
+                ensureHls().then(function(){
+                if (window.Hls && Hls.isSupported()) {
                     hls = new Hls({ enableWorker: true }); hls.loadSource(station.url); hls.attachMedia(radioAudio);
                     hls.on(Hls.Events.MANIFEST_PARSED, () => { radioAudio.play().then(onRadioPlay).catch(() => onRadioError("تعذر التشغيل.")); });
                     hls.on(Hls.Events.ERROR, (event, data) => { if (data.fatal) { hls.destroy(); hls = null; onRadioError("خطأ في شبكة البث."); } });
                 } else if (radioAudio.canPlayType('application/vnd.apple.mpegurl')) {
                     radioAudio.src = station.url; radioAudio.addEventListener('loadedmetadata', () => { radioAudio.play().then(onRadioPlay).catch(onRadioError); }, { once: true });
                 } else { onRadioError("متصفحك لا يدعم هذا النوع من البث."); }
+                }).catch(function(){ onRadioError("تعذر تحميل مكتبة البث."); });
             } else { radioAudio.src = station.url; radioAudio.play().then(onRadioPlay).catch(onRadioError); }
         }
         function onRadioPlay() { radioPlaying = true; const stationId = document.getElementById('radio-select').value; document.getElementById('radio-btn-text').textContent = 'إيقاف'; document.getElementById('radio-ico-play').style.display = 'none'; document.getElementById('radio-ico-pause').style.display = 'block'; document.getElementById('btn-radio').classList.add('active-radio'); document.getElementById('radio-station-name').textContent = STATIONS[stationId].name; clearInterval(radioInterval); radioInterval = setInterval(() => { document.querySelectorAll('.radio-bars .bar').forEach(b => b.style.height = (4 + Math.random() * 20) + 'px'); }, 100); }
@@ -10056,13 +10147,15 @@ var gender = 'male';
             const onSuccess = () => { marocPlaying = true; document.getElementById('maroc-now-playing-status').textContent = 'يعمل'; document.getElementById('maroc-play-pause-btn').textContent = '⏸ إيقاف'; };
             const onFailure = () => { currentUrlIndex++; tryNextUrl(station); };
             if (url.includes('.m3u8')) {
-                if (Hls.isSupported()) {
+                ensureHls().then(function(){
+                if (window.Hls && Hls.isSupported()) {
                     marocHls = new Hls({ enableWorker: true }); marocHls.loadSource(url); marocHls.attachMedia(marocPlayer);
                     marocHls.on(Hls.Events.MANIFEST_PARSED, () => { marocPlayer.play().then(onSuccess).catch(onFailure); });
                     marocHls.on(Hls.Events.ERROR, (event, data) => { if (data.fatal) { marocHls.destroy(); marocHls = null; onFailure(); } });
                 } else if (marocPlayer.canPlayType('application/vnd.apple.mpegurl')) {
                     marocPlayer.src = url; marocPlayer.addEventListener('loadedmetadata', () => { marocPlayer.play().then(onSuccess).catch(onFailure); }, { once: true });
                 } else { onFailure(); }
+                }).catch(onFailure);
             } else { marocPlayer.src = url; marocPlayer.play().then(onSuccess).catch(onFailure); }
         }
         function toggleMarocPlayPause() { if (!currentMarocStation) return; if (marocPlaying) stopMarocPlayer(); else { currentUrlIndex = 0; tryNextUrl(currentMarocStation); } }
@@ -10071,28 +10164,28 @@ var gender = 'male';
         // أهم إذاعات القرآن الكريم في العالم — source: surahquran.com (بث مباشر على مدار الساعة)
         const QURAN_WORLD_STATIONS = [
             { name: 'إذاعة محمد السادس للقرآن الكريم', initial: '🇲🇦', logo: imgProxy('https://cdn.radoxo.com/images/morocco/idaa-mohammed-assadiss.webp?v=1792966689'), urls: ['https://radoxo.com/stream/eb/radio_med_VI.m3u8','http://cdn-hls.globecast.tv/live/ramdisk/assadissa/hls_snrt/index.m3u8'] },
-            { name: 'إذاعة القاهرة — مصر', initial: '🇪🇬', logo: imgProxy('https://i.pinimg.com/564x/5e/92/4d/5e924dbe9f53f8611cb9d15828205ff9.jpg'), urls: ['https://stream.radiojar.com/8s5u5tpdtwzuv'] },
-            { name: 'السعودية — مكة المكرمة', initial: '🇸🇦', logo: imgProxy('https://i.pinimg.com/564x/3a/a1/a1/3aa1a107c9434ca52b42b2dd0ffc896f.jpg'), urls: ['https://stream.radiojar.com/4wqre23fytzuv'] },
-            { name: 'الرقية الشرعية', initial: '🤲', logo: imgProxy('https://i.pinimg.com/564x/31/39/1d/31391d84908e4c14cafee9b5344e6584.jpg'), urls: ['https://qurango.net/radio/roqiah'] },
-            { name: 'Quran Radio — English', initial: '🌐', logo: imgProxy('https://i.pinimg.com/564x/0b/18/82/0b188201053638cf627df357dc503b4a.jpg'), urls: ['https://qurango.net/radio/tarateel'] },
-            { name: 'السنة النبوية — المدينة', initial: '☀️', logo: imgProxy('https://i.pinimg.com/564x/55/16/ab/5516abd3744c3d0b0a7b28bedd5474c0.jpg'), urls: ['https://n0e.radiojar.com/x0vs2vzy6k0uv'] },
-            { name: 'تلاوات خاشعة', initial: '💧', logo: imgProxy('https://i.pinimg.com/564x/7e/c9/0d/7ec90d7d420283572798fef6a34400ae.jpg'), urls: ['https://backup.qurango.net/radio/salma'] },
-            { name: 'تلاوات متنوعة', initial: '🎙️', logo: imgProxy('https://i.pinimg.com/736x/68/c9/72/68c972488a09496d689f5287e021061c.jpg'), urls: ['https://backup.qurango.net/radio/mix'] },
-            { name: 'السديس — إمام الحرم المكي', initial: '🕋', logo: imgProxy('https://i.pinimg.com/736x/b6/bf/ad/b6bfad7d165c4202404ab150e3a627dc.jpg'), urls: ['https://backup.qurango.net/radio/abdulrahman_alsudaes'] },
-            { name: 'ياسر الدوسري', initial: '🕋', logo: imgProxy('https://s-media-cache-ak0.pinimg.com/564x/32/3e/17/323e173f4833680898f51240bedd4973.jpg'), urls: ['https://backup.qurango.net/radio/yasser_aldosari'] },
-            { name: 'مشاري العفاسي', initial: '🎤', logo: imgProxy('https://i.pinimg.com/564x/0a/40/9e/0a409ef09a55700877c20d7195fe9126.jpg'), urls: ['https://backup.qurango.net/radio/mishary_alafasi'] },
-            { name: 'عبدالباسط عبدالصمد — مجوَّد', initial: '🎙️', logo: imgProxy('https://i.pinimg.com/564x/52/95/ae/5295ae7c08e4ebdc7eda3ddb5c6c0a19.jpg'), urls: ['https://backup.qurango.net/radio/abdulbasit_abdulsamad_mojawwad'] },
-            { name: 'سورة البقرة', initial: '📖', logo: imgProxy('https://i.pinimg.com/736x/72/da/03/72da032ca1d3e7cf2528d6c34d74cdaf.jpg'), urls: ['https://backup.qurango.net/radio/albaqarah'] },
-            { name: 'تفسير القرآن الكريم', initial: '📚', logo: imgProxy('https://i.pinimg.com/736x/a0/ce/6c/a0ce6c46ea9369732733dbfd43f77065.jpg'), urls: ['https://backup.qurango.net/radio/tafseer'] },
-            { name: 'قطر 103.4', initial: '🇶🇦', logo: imgProxy('https://i.pinimg.com/736x/a5/90/41/a590412840ade4af217dd008f04b3f9d.jpg'), urls: ['https://live.kwikmotion.com/qmcquranradiolive/quranradio/playlist.m3u8'] },
-            { name: 'قطر 106', initial: '🇶🇦', logo: imgProxy('https://i.pinimg.com/736x/41/01/b7/4101b726ba4f669750765c24ad5d2bc2.jpg'), urls: ['https://live.kwikmotion.com/qmcquranradio2live/quranradio2/playlist.m3u8'] },
-            { name: 'البحرين', initial: '🇧🇭', logo: imgProxy('https://i.pinimg.com/736x/d7/32/37/d732373ff39a3e4420b0f7f2fbc5c961.jpg'), urls: ['https://5c7b683162943.streamlock.net:443/live/ngrp:radio-106-1_all/playlist.m3u8'] },
-            { name: 'الأردن', initial: '🇯🇴', logo: imgProxy('https://i.pinimg.com/736x/d4/63/ff/d463ff7d881a295ffc27981e99d96418.jpg'), urls: ['https://jrtv-live.ercdn.net/jrradio/quranradio.m3u8'] },
-            { name: 'الكويت 98.9', initial: '🇰🇼', logo: imgProxy('https://i.pinimg.com/736x/a0/a0/3d/a0a03de09a9e88d1d766be4896c3f06b.jpg'), urls: ['https://kwtkrdota.cdn.mangomolo.com/qrrdo/qrrdo.stream_aac/chunklist.m3u8'] },
-            { name: 'عُمان — مسقط', initial: '🇴🇲', logo: imgProxy('https://i.pinimg.com/736x/d8/1d/2b/d81d2bbe6694357e17ecced1b16b5cac.jpg'), urls: ['https://partwota.cdn.mgmlcdn.com/quranrdoorg/quranrdo.stream_aac/chunklist.m3u8'] },
-            { name: 'باكستان', initial: '🇵🇰', logo: imgProxy('https://i.pinimg.com/736x/14/b4/e2/14b4e2301d300743eb2a8d581691bf73.jpg'), urls: ['https://whmsonic.radio.gov.pk:7002/stream?type=http'] },
-            { name: 'فلسطين — نابلس', initial: '🇵🇸', logo: imgProxy('https://i.pinimg.com/736x/a7/40/72/a74072819ab08b9ac6120a3bbf44f009.jpg'), urls: ['https://quran-radio.org:8899/;'] },
-            { name: 'الشارقة', initial: '🇦🇪', logo: imgProxy('https://i.pinimg.com/736x/73/67/da/7367da35b51fd393d565c478529f72c4.jpg'), urls: ['https://svs.itworkscdn.net/smcquranlive/quranradiolive/icecast.audio'] }
+            { name: 'إذاعة القاهرة — مصر', initial: '🇪🇬', logo: imgProxy('assets/img/ext/598e50b1230c.jpg'), urls: ['https://stream.radiojar.com/8s5u5tpdtwzuv'] },
+            { name: 'السعودية — مكة المكرمة', initial: '🇸🇦', logo: imgProxy('assets/img/ext/a1a86f9e9d1c.jpg'), urls: ['https://stream.radiojar.com/4wqre23fytzuv'] },
+            { name: 'الرقية الشرعية', initial: '🤲', logo: imgProxy('assets/img/ext/78d34b0ff944.jpg'), urls: ['https://qurango.net/radio/roqiah'] },
+            { name: 'Quran Radio — English', initial: '🌐', logo: imgProxy('assets/img/ext/410ce76b572b.jpg'), urls: ['https://qurango.net/radio/tarateel'] },
+            { name: 'السنة النبوية — المدينة', initial: '☀️', logo: imgProxy('assets/img/ext/38f60a56b040.jpg'), urls: ['https://n0e.radiojar.com/x0vs2vzy6k0uv'] },
+            { name: 'تلاوات خاشعة', initial: '💧', logo: imgProxy('assets/img/ext/136ac783cd3f.jpg'), urls: ['https://backup.qurango.net/radio/salma'] },
+            { name: 'تلاوات متنوعة', initial: '🎙️', logo: imgProxy('assets/img/ext/6ac9d752bb65.jpg'), urls: ['https://backup.qurango.net/radio/mix'] },
+            { name: 'السديس — إمام الحرم المكي', initial: '🕋', logo: imgProxy('assets/img/ext/9ed47188b7fe.jpg'), urls: ['https://backup.qurango.net/radio/abdulrahman_alsudaes'] },
+            { name: 'ياسر الدوسري', initial: '🕋', logo: imgProxy('assets/img/ext/5de825c39059.jpg'), urls: ['https://backup.qurango.net/radio/yasser_aldosari'] },
+            { name: 'مشاري العفاسي', initial: '🎤', logo: imgProxy('assets/img/ext/1fa892e195f5.jpg'), urls: ['https://backup.qurango.net/radio/mishary_alafasi'] },
+            { name: 'عبدالباسط عبدالصمد — مجوَّد', initial: '🎙️', logo: imgProxy('assets/img/ext/6d444954bca9.jpg'), urls: ['https://backup.qurango.net/radio/abdulbasit_abdulsamad_mojawwad'] },
+            { name: 'سورة البقرة', initial: '📖', logo: imgProxy('assets/img/ext/746dc804be35.jpg'), urls: ['https://backup.qurango.net/radio/albaqarah'] },
+            { name: 'تفسير القرآن الكريم', initial: '📚', logo: imgProxy('assets/img/ext/71a05058653b.jpg'), urls: ['https://backup.qurango.net/radio/tafseer'] },
+            { name: 'قطر 103.4', initial: '🇶🇦', logo: imgProxy('assets/img/ext/9add90b61b04.jpg'), urls: ['https://live.kwikmotion.com/qmcquranradiolive/quranradio/playlist.m3u8'] },
+            { name: 'قطر 106', initial: '🇶🇦', logo: imgProxy('assets/img/ext/aa773aca03d6.jpg'), urls: ['https://live.kwikmotion.com/qmcquranradio2live/quranradio2/playlist.m3u8'] },
+            { name: 'البحرين', initial: '🇧🇭', logo: imgProxy('assets/img/ext/a1c20c66ba8b.jpg'), urls: ['https://5c7b683162943.streamlock.net:443/live/ngrp:radio-106-1_all/playlist.m3u8'] },
+            { name: 'الأردن', initial: '🇯🇴', logo: imgProxy('assets/img/ext/a0f487fa8137.jpg'), urls: ['https://jrtv-live.ercdn.net/jrradio/quranradio.m3u8'] },
+            { name: 'الكويت 98.9', initial: '🇰🇼', logo: imgProxy('assets/img/ext/e48c35bb1305.jpg'), urls: ['https://kwtkrdota.cdn.mangomolo.com/qrrdo/qrrdo.stream_aac/chunklist.m3u8'] },
+            { name: 'عُمان — مسقط', initial: '🇴🇲', logo: imgProxy('assets/img/ext/ca9dc65f94ce.jpg'), urls: ['https://partwota.cdn.mgmlcdn.com/quranrdoorg/quranrdo.stream_aac/chunklist.m3u8'] },
+            { name: 'باكستان', initial: '🇵🇰', logo: imgProxy('assets/img/ext/0edbcd5d5b55.jpg'), urls: ['https://whmsonic.radio.gov.pk:7002/stream?type=http'] },
+            { name: 'فلسطين — نابلس', initial: '🇵🇸', logo: imgProxy('assets/img/ext/6ef4921465df.jpg'), urls: ['https://quran-radio.org:8899/;'] },
+            { name: 'الشارقة', initial: '🇦🇪', logo: imgProxy('assets/img/ext/e2a61b7c442c.jpg'), urls: ['https://svs.itworkscdn.net/smcquranlive/quranradiolive/icecast.audio'] }
         ];
         let quranPlayer = new Audio(); let quranHls = null; let quranPlaying = false; let currentQuranStation = null; let quranUrlIndex = 0;
         function initQuranStationsPage() {
@@ -10113,13 +10206,15 @@ var gender = 'male';
             const onSuccess = () => { quranPlaying = true; document.getElementById('quran-now-playing-status').textContent = 'يعمل'; document.getElementById('quran-play-pause-btn').textContent = '⏸ إيقاف'; };
             const onFailure = () => { quranUrlIndex++; tryNextQuranUrl(station); };
             if (url.includes('.m3u8')) {
-                if (Hls.isSupported()) {
+                ensureHls().then(function(){
+                if (window.Hls && Hls.isSupported()) {
                     quranHls = new Hls({ enableWorker: true }); quranHls.loadSource(url); quranHls.attachMedia(quranPlayer);
                     quranHls.on(Hls.Events.MANIFEST_PARSED, () => { quranPlayer.play().then(onSuccess).catch(onFailure); });
                     quranHls.on(Hls.Events.ERROR, (event, data) => { if (data.fatal) { quranHls.destroy(); quranHls = null; onFailure(); } });
                 } else if (quranPlayer.canPlayType('application/vnd.apple.mpegurl')) {
                     quranPlayer.src = url; quranPlayer.addEventListener('loadedmetadata', () => { quranPlayer.play().then(onSuccess).catch(onFailure); }, { once: true });
                 } else { onFailure(); }
+                }).catch(onFailure);
             } else { quranPlayer.src = url; quranPlayer.play().then(onSuccess).catch(onFailure); }
         }
         function toggleQuranPlayPause() { if (!currentQuranStation) return; if (quranPlaying) stopQuranPlayer(); else { quranUrlIndex = 0; tryNextQuranUrl(currentQuranStation); } }
@@ -10287,11 +10382,15 @@ var gender = 'male';
             }
             if (typeof generateSurahGrid === 'function') generateSurahGrid();
         };
+        function getQuranFavs(){ try { return JSON.parse(localStorage.getItem('ym_quran_favs') || '[]'); } catch(e){ return []; } }
+        function isQuranFav(n){ return getQuranFavs().indexOf(n) !== -1; }
+        function toggleQuranFav(n){ var f = getQuranFavs(); var i = f.indexOf(n); if (i === -1) f.push(n); else f.splice(i, 1); try { localStorage.setItem('ym_quran_favs', JSON.stringify(f)); } catch(e){} }
         function generateSurahGrid() {
             const container = document.getElementById('isl-surah-list-container'); if (!container) return; container.innerHTML = '';
             var list = window._quranWirdOnly ? window._quranWirdSurahs : null;
             // مربع « ابحث برقم الصفحة » — نفس مربع تبويب السور في فهرس مصحف التجويد
-            var searchHtml = '<div class="tw-pagesearch" style="display:flex;gap:6px;margin-bottom:8px;"><input type="number" id="isl-page-search" min="1" max="604" placeholder="ابحث برقم الصفحة" style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#efe9dc;font-family:var(--font);font-size:.9rem;"><button type="button" id="isl-page-search-btn" style="padding:8px 12px;border-radius:8px;border:1px solid rgba(212,175,55,.4);background:rgba(212,175,55,.2);color:#d1c48d;font-family:var(--font);cursor:pointer;">انتقال</button></div>';
+            var searchHtml = '<div class="tw-pagesearch" style="display:flex;gap:6px;margin-bottom:8px;"><input type="number" id="isl-page-search" min="1" max="604" placeholder="ابحث برقم الصفحة" style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#efe9dc;font-family:var(--font);font-size:.9rem;"><button type="button" id="isl-page-search-btn" style="padding:8px 12px;border-radius:8px;border:1px solid rgba(212,175,55,.4);background:rgba(212,175,55,.2);color:#d1c48d;font-family:var(--font);cursor:pointer;">انتقال</button></div>'
+                + '<div style="display:flex;gap:6px;margin-bottom:8px;"><input type="search" id="isl-surah-search" placeholder="ابحث عن سورة…" style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#efe9dc;font-family:var(--font);font-size:.9rem;"><button type="button" id="isl-fav-filter" title="عرض المفضلة فقط" style="padding:8px 12px;border-radius:8px;border:1px solid rgba(212,175,55,.4);background:rgba(212,175,55,.2);color:#d1c48d;font-family:var(--font);cursor:pointer;">★</button></div>';
             container.innerHTML = searchHtml;
             const gotoPage = function (inp) {
                 var p = parseInt(inp && inp.value, 10);
@@ -10302,6 +10401,28 @@ var gender = 'male';
             var pageSearchBtn = document.getElementById('isl-page-search-btn');
             if (pageSearchBtn) pageSearchBtn.onclick = function () { gotoPage(pageSearch); };
             if (pageSearch) pageSearch.addEventListener('keydown', function (e) { if (e.key === 'Enter') gotoPage(pageSearch); });
+            var surahSearch = document.getElementById('isl-surah-search');
+            var favFilter = document.getElementById('isl-fav-filter');
+            function applySurahFilter(){
+                var q = (surahSearch && surahSearch.value || '').trim();
+                var onlyFav = favFilter && favFilter.dataset.active === '1';
+                var favs = getQuranFavs();
+                document.querySelectorAll('#isl-surah-list-container .tajweed-row').forEach(function(el){
+                    var nm = el.dataset.name || ''; var num = parseInt(el.dataset.num || '0', 10);
+                    var ok = true;
+                    if (q) ok = nm.indexOf(q) !== -1 || String(num) === q;
+                    if (ok && onlyFav) ok = favs.indexOf(num) !== -1;
+                    el.style.display = ok ? '' : 'none';
+                });
+            }
+            if (surahSearch) surahSearch.addEventListener('input', applySurahFilter);
+            if (favFilter) favFilter.onclick = function(){
+                var on = favFilter.dataset.active === '1';
+                favFilter.dataset.active = on ? '0' : '1';
+                favFilter.style.background = on ? 'rgba(212,175,55,.2)' : 'rgba(212,175,55,.5)';
+                favFilter.style.color = on ? '#d1c48d' : '#fff6c0';
+                applySurahFilter();
+            };
             SURAH_NAMES.forEach((name, index) => {
                 const num = index + 1;
                 if (list && list.indexOf(num) === -1) return;
@@ -10309,8 +10430,12 @@ var gender = 'male';
                 const item = document.createElement('button');
                 item.type = 'button';
                 item.className = 'tajweed-row'; item.id = `surah-item-${num}`;
-                item.innerHTML = `<b>${num}</b><span>${name}</span><small>${meta.ayahs} آية · ص ${SURAH_PAGES[index] || ''} · ${meta.type}</small>`;
+                item.dataset.num = num; item.dataset.name = name;
+                var _isf = isQuranFav(num);
+                item.innerHTML = `<span class="surah-fav" title="مفضلة" style="cursor:pointer;margin-left:6px;font-size:1.05rem;color:${_isf ? '#ffd94d' : 'rgba(255,255,255,.35)'};">${_isf ? '★' : '☆'}</span><b>${num}</b><span>${name}</span><small>${meta.ayahs} آية · ص ${SURAH_PAGES[index] || ''} · ${meta.type}</small>`;
                 item.onclick = () => { document.querySelectorAll('#isl-surah-list-container .tajweed-row').forEach(el => el.classList.remove('current')); item.classList.add('current'); islTargetAyah = null; selectSurah(num, name, meta); showQuranTextOnMobile(); };
+                var _favBtn = item.querySelector('.surah-fav');
+                if (_favBtn) _favBtn.onclick = function(e){ e.stopPropagation(); toggleQuranFav(num); var f = isQuranFav(num); _favBtn.textContent = f ? '★' : '☆'; _favBtn.style.color = f ? '#ffd94d' : 'rgba(255,255,255,.35)'; };
                 container.appendChild(item);
             });
             var firstNum = (list && list.length) ? list[0] : 1;
@@ -12352,13 +12477,45 @@ function notifyPrayer(prayerKey, isTest, mode) {
             } catch (e3) { return false; }
         };
         // Service Worker (notifications/alertes en arrière-plan quand possible)
+        var APP_VERSION = '2.0.0';
         (function registerYaSw(){
             try {
-                if ('serviceWorker' in navigator) {
-                    navigator.serviceWorker.register('sw.js').catch(function(){});
-                }
+                if (!('serviceWorker' in navigator)) return;
+                navigator.serviceWorker.register('sw.js').then(function(reg){
+                    window.__yaSwReg = reg;
+                    reg.addEventListener('updatefound', function(){
+                        var nw = reg.installing; if (!nw) return;
+                        nw.addEventListener('statechange', function(){
+                            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                                var st = document.getElementById('update-status');
+                                if (st) st.innerHTML = 'يتوفر تحديث جديد — اضغط « البحث عن تحديث » ثم « تثبيت التحديث »';
+                            }
+                        });
+                    });
+                }).catch(function(){});
+                navigator.serviceWorker.addEventListener('controllerchange', function(){ if (window.__yaUpdating) location.reload(); });
+                navigator.serviceWorker.addEventListener('message', function(ev){ if (ev.data && ev.data.type === 'YM_NEW_VERSION') { var st = document.getElementById('update-status'); if (st) st.innerHTML = 'يتوفر إصدار جديد (' + ev.data.version + ') — اضغط « تثبيت التحديث »'; var b = document.getElementById('btn-check-update'); if (b) b.textContent = '⬇ تثبيت التحديث'; } });
             } catch (e) {}
         })();
+        function ymApplyUpdate(){
+            window.__yaUpdating = true;
+            var st = document.getElementById('update-status'); if (st) st.textContent = 'جارٍ التحديث…';
+            var reg = window.__yaSwReg;
+            if (reg && reg.waiting) { reg.waiting.postMessage('SKIP_WAITING'); setTimeout(function(){ location.reload(); }, 2500); }
+            else { location.reload(); }
+        }
+        function ymCheckUpdate(manual){
+            var st = document.getElementById('update-status');
+            fetch('version.json?ts=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(j){
+                if (j && j.version && j.version !== APP_VERSION) {
+                    if (st) st.innerHTML = 'يتوفر إصدار جديد (' + j.version + ')';
+                    var b = document.getElementById('btn-check-update');
+                    if (b) { b.textContent = '⬇ تثبيت التحديث'; b.onclick = ymApplyUpdate; }
+                    if (window.__yaSwReg) window.__yaSwReg.update();
+                } else if (manual && st) { st.innerHTML = 'التطبيق مُحدَّث — الإصدار ' + APP_VERSION; }
+                if (window.__yaSwReg) window.__yaSwReg.update();
+            }).catch(function(){ if (manual && st) st.textContent = 'تعذر التحقق — تحقق من الاتصال بالإنترنت'; });
+        }
 
         // (ancien bouton « تحديث التطبيق » supprimé — remplacé par un partage WhatsApp)
         function speakArabic(message) {
@@ -12622,6 +12779,7 @@ function notifyPrayer(prayerKey, isTest, mode) {
             stopLiveHls();
             vid.pause(); vid.removeAttribute('src'); vid.load();
             var onErr = () => { var err = document.getElementById('live-error'); if (err) err.style.display = 'block'; };
+            if (!window.Hls && !vid.canPlayType('application/vnd.apple.mpegurl')) { ensureHls().then(function(){ playLiveHls(src); }).catch(onErr); return; }
             if (window.Hls && Hls.isSupported()) {
                 _liveHls = new Hls({ backBufferLength: 90 });
                 _liveHls.loadSource(src);
@@ -13019,8 +13177,6 @@ const FM6OA_ALL_CITIES = {}; FM6OA_REGIONS.forEach(g => g.items.forEach(it => FM
         document.getElementById('card-quran-read').onclick = () => { window._quranReturnTo = null; if(typeof radioPlaying!=='undefined'&&radioPlaying)stopRadio(); if(typeof marocPlaying!=='undefined'&&marocPlaying)stopMarocPlayer(); window._quranWarshMode = true; showScreen(islamiyatScreen); initIslamiyat(); activatePane('quran'); const sv = document.querySelector('.quran-split-view'); if (sv) sv.classList.remove('show-text'); const sl = document.getElementById('isl-surah-list-container'); if (sl) sl.scrollTop = 0; window.scrollTo(0, 0); updateIslResumeBar(); };
         // تصفح القرآن (المصحف - mp3quran.net)
         (function(){
-            var cm = document.getElementById('card-mushaf');
-            if (cm) cm.onclick = function(){ if(typeof radioPlaying!=='undefined'&&radioPlaying)stopRadio(); if(typeof marocPlaying!=='undefined'&&marocPlaying)stopMarocPlayer(); var fr=document.getElementById('mushaf-qf-frame')||document.getElementById('mushaf-iframe'); if(fr && fr.dataset && fr.dataset.src && (!fr.src || fr.src==='about:blank' || fr.getAttribute('src')==='about:blank')) fr.src = fr.dataset.src; var ms = (typeof mushafScreen!=='undefined' && mushafScreen) ? mushafScreen : document.getElementById('mushaf-screen'); if(ms && typeof showScreen==='function') showScreen(ms); if(typeof mushafTlaouaInit==='function') mushafTlaouaInit(); else if(typeof mushafTlaouaInit==='function') mushafTlaouaInit(); else if(typeof mushafInit==='function') mushafInit(); };
             var bm = document.getElementById('btn-back-from-mushaf');
             if (bm) bm.onclick = function(){ var hs = (typeof homeScreen!=='undefined'&&homeScreen)?homeScreen:document.getElementById('home-screen'); if(hs && typeof showScreen==='function') showScreen(hs); var nh = (typeof navHome!=='undefined'&&navHome)?navHome:document.getElementById('nav-btn-home'); if(nh) nh.classList.add('active'); };
         })();
@@ -13045,36 +13201,6 @@ const FM6OA_ALL_CITIES = {}; FM6OA_REGIONS.forEach(g => g.items.forEach(it => FM
             mushafGo(_mushafPage);
         }
         window.mushafGo=mushafGo; window.mushafPrev=mushafPrev; window.mushafNext=mushafNext; window.mushafInit=mushafInit;
-        // تصفح القرآن - تلاوة: ياسين الجزائري - رواية ورش (mp3quran server11 reciter 14)
-        var _mushafReciter = { name: 'ياسين الجزائري', riwaya: 'رواية ورش', label: 'ياسين الجزائري - رواية ورش', server: 'https://server11.mp3quran.net/qari' };
-        function mushafSelectReciter(){ var l=document.getElementById('mushaf-selected-reciter'); var p=document.getElementById('mushaf-reciter-label'); if(l) l.textContent=_mushafReciter.label; if(p) p.textContent=_mushafReciter.label; }
-        function _mushafSurahPad(n){ n=parseInt(n,10)||1; return (n<10?'00':n<100?'0':'')+n; }
-        function mushafTlaouaPlay(){
-            mushafSelectReciter();
-            var a=document.getElementById('mushaf-audio'); var sel=document.getElementById('mushaf-surah-audio'); var ic=document.getElementById('mushaf-tlaoua-icon');
-            if(!a) return;
-            var s = sel ? (sel.value||'1') : '1';
-            var src = _mushafReciter.server + '/' + _mushafSurahPad(s) + '.mp3';
-            if (a.src !== src) { a.src = src; }
-            if (a.paused) { a.play().catch(function(){}); if(ic) ic.textContent='❚❚'; }
-            else { a.pause(); if(ic) ic.textContent='▶'; }
-        }
-        function mushafTlaouaInit(){
-            mushafSelectReciter();
-            // populate surahs
-            var sel=document.getElementById('mushaf-surah-audio');
-            if (sel && sel.options.length <= 1) {
-                var names = (typeof SURAH_NAMES !== 'undefined') ? SURAH_NAMES : null;
-                sel.innerHTML = '';
-                for (var i=1;i<=114;i++){ var o=document.createElement('option'); o.value=String(i); o.textContent = (i) + '. ' + (names && names[i-1] ? names[i-1] : ('سورة '+i)); sel.appendChild(o); }
-                sel.value = '1';
-            }
-            var btn=document.getElementById('mushaf-tlaoua-btn');
-            if (btn && !btn._mushafBound){ btn._mushafBound=true; btn.addEventListener('click', function(e){ e.preventDefault(); mushafTlaouaPlay(); }); btn.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); mushafTlaouaPlay(); } }); }
-            var a=document.getElementById('mushaf-audio'); if(a){ a.onended=function(){ var ic=document.getElementById('mushaf-tlaoua-icon'); if(ic) ic.textContent='▶'; }; a.onpause=function(){ var ic=document.getElementById('mushaf-tlaoua-icon'); if(ic) ic.textContent='▶'; }; a.onplay=function(){ var ic=document.getElementById('mushaf-tlaoua-icon'); if(ic) ic.textContent='❚❚'; }; }
-            if (typeof mushafInit === 'function') mushafInit();
-        }
-        window.mushafTlaouaPlay=mushafTlaouaPlay; window.mushafSelectReciter=mushafSelectReciter;
 
 
         document.getElementById('card-live').onclick = () => { if(typeof radioPlaying!=='undefined'&&radioPlaying)stopRadio(); if(typeof marocPlaying!=='undefined'&&marocPlaying)stopMarocPlayer(); renderLiveMenu(); showScreen(liveScreen); var first = document.querySelector('#live-cat-list .adhkar-cat-item[data-live=\"assadissa\"]') || document.querySelector('#live-cat-list .adhkar-cat-item[data-live=\"haram\"]') || document.querySelector('#live-cat-list .adhkar-cat-item'); var fr = document.getElementById('live-iframe'); if (fr) fr.src = ''; selectLiveChannel(first); };
@@ -14381,5 +14507,115 @@ const FM6OA_ALL_CITIES = {}; FM6OA_REGIONS.forEach(g => g.items.forEach(it => FM
             <button type="button" class="salawat-big-btn" id="salawat-btn" aria-label="اللهم صل وسلم على نبينا محمد"><span>ﷺ</span></button>
         </div>
     </div>
+    <script>
+    (function(){
+      'use strict';
+      // ===== Bouton lecture auto Asma =====
+      var bAuto = document.getElementById('btn-auto-asma');
+      if (bAuto) bAuto.onclick = function(){ if (typeof window.__toggleAsmaAuto === 'function') window.__toggleAsmaAuto(); };
+
+      // ===== Panneau admin des chaînes live =====
+      var lToggle = document.getElementById('live-admin-toggle');
+      if (lToggle) lToggle.onclick = function(){
+        var p = document.getElementById('live-admin-panel'); if (!p) return;
+        var on = p.style.display === 'none';
+        p.style.display = on ? 'block' : 'none';
+        if (on && typeof renderLiveAdmin === 'function') { try { renderLiveAdmin(); } catch (e) {} }
+      };
+
+      // ===== Taille de police + contraste =====
+      var fsBtns = document.querySelectorAll('#set-fontsize .group-btn');
+      var curFs = localStorage.getItem('ym_font_size') || '100';
+      function applyFs(v){ document.documentElement.style.fontSize = v + '%'; }
+      applyFs(curFs);
+      fsBtns.forEach(function(b){
+        b.classList.toggle('active', b.dataset.value === curFs);
+        b.onclick = function(){
+          fsBtns.forEach(function(x){ x.classList.remove('active'); });
+          b.classList.add('active');
+          localStorage.setItem('ym_font_size', b.dataset.value);
+          applyFs(b.dataset.value);
+        };
+      });
+      var hc = document.getElementById('set-contrast');
+      if (localStorage.getItem('ym_high_contrast') === '1') { document.body.classList.add('high-contrast'); if (hc) hc.checked = true; }
+      if (hc) hc.onchange = function(){ document.body.classList.toggle('high-contrast', hc.checked); localStorage.setItem('ym_high_contrast', hc.checked ? '1' : '0'); };
+
+      // ===== Calendrier mensuel des prières =====
+      var bCal = document.getElementById('btn-prayer-calendar');
+      if (bCal) bCal.onclick = function(){
+        var m = document.getElementById('prayer-calendar-modal'); if (!m) return;
+        var body = document.getElementById('prayer-calendar-body');
+        try {
+          var now = new Date(); var year = now.getFullYear(); var month = now.getMonth();
+          var days = new Date(year, month + 1, 0).getDate();
+          var html = '<table style="width:100%;border-collapse:collapse;font-size:.8rem;text-align:center;min-width:420px;">'
+            + '<thead><tr style="color:var(--gold);border-bottom:1px solid var(--glass-border);"><th style="padding:6px;">اليوم</th><th>الفجر</th><th>الظهر</th><th>العصر</th><th>المغرب</th><th>العشاء</th></tr></thead><tbody>';
+          for (var dn = 1; dn <= days; dn++){
+            var dt = new Date(year, month, dn);
+            var t = computePrayerTimes(dt);
+            var today = dn === now.getDate();
+            html += '<tr' + (today ? ' style="background:rgba(212,175,55,.18);font-weight:700;"' : '') + '><td style="padding:5px;">' + dn + '</td>'
+              + ['fajr','dhuhr','asr','maghrib','isha'].map(function(k){ return '<td>' + (t[k] ? formatTime(t[k]) : '--') + '</td>'; }).join('') + '</tr>';
+          }
+          html += '</tbody></table>';
+          body.innerHTML = html;
+        } catch (e) { body.innerHTML = '<div style="padding:14px;text-align:center;color:var(--text-dim);">تعذر إنشاء التقويم.</div>'; }
+        m.classList.add('active');
+      };
+      var bCalClose = document.getElementById('btn-close-calendar');
+      if (bCalClose) bCalClose.onclick = function(){ document.getElementById('prayer-calendar-modal').classList.remove('active'); };
+      var calModal = document.getElementById('prayer-calendar-modal');
+      if (calModal) calModal.onclick = function(e){ if (e.target === calModal) calModal.classList.remove('active'); };
+
+      // ===== Boussole Qibla live =====
+      var bQib = document.getElementById('btn-live-qibla');
+      if (bQib) {
+        var qListening = false;
+        var qDeg = null;
+        function qStatus(txt){ var st = document.querySelector('#prayers-screen .qibla-status'); if (st) st.textContent = txt; }
+        function onOrient(e){
+          var heading = (typeof e.webkitCompassHeading === 'number') ? e.webkitCompassHeading : (typeof e.alpha === 'number' ? (360 - e.alpha) : null);
+          if (heading === null || qDeg === null) return;
+          var needle = document.getElementById('qibla-needle');
+          if (needle) needle.style.transform = 'rotate(' + (qDeg - heading) + 'deg)';
+          qStatus('اتجاهك ' + Math.round(heading) + '° — وجّه السهم نحو الأعلى');
+        }
+        function stopQ(){ window.removeEventListener('deviceorientationabsolute', onOrient, true); window.removeEventListener('deviceorientation', onOrient, true); qListening = false; bQib.textContent = '🧭 تفعيل البوصلة الحية'; }
+        function startQ(){ window.addEventListener('deviceorientationabsolute', onOrient, true); window.addEventListener('deviceorientation', onOrient, true); qListening = true; bQib.textContent = '⏹ إيقاف البوصلة'; qStatus('حرّك هاتفك حتى يشير السهم للقبلة'); }
+        bQib.onclick = function(){
+          if (qListening) { stopQ(); qStatus('القبلة أمامك'); return; }
+          var txt = document.getElementById('qibla-degree');
+          qDeg = parseInt(txt && txt.textContent, 10);
+          if (isNaN(qDeg)) { qStatus('تعذر تحديد اتجاه القبلة'); return; }
+          if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+            DeviceOrientationEvent.requestPermission().then(function(r){ if (r === 'granted') startQ(); else qStatus('لم يُسمح بالوصول إلى البوصلة'); }).catch(function(){ qStatus('تعذر تفعيل البوصلة'); });
+          } else if ('ondeviceorientation' in window || 'ondeviceorientationabsolute' in window) { startQ(); }
+          else { qStatus('البوصلة غير مدعومة على هذا الجهاز'); }
+        };
+      }
+
+      // ===== Mise à jour in-app =====
+      var bUpd = document.getElementById('btn-check-update');
+      if (bUpd) bUpd.onclick = function(){ ymCheckUpdate(true); };
+      setTimeout(function(){ try { ymCheckUpdate(false); } catch (e) {} }, 8000);
+
+      // ===== Journal d'erreurs =====
+      function errLog(){ try { return JSON.parse(localStorage.getItem('ym_error_log') || '[]'); } catch (e) { return []; } }
+      function refreshErrCount(){ var c = document.getElementById('error-log-count'); if (c) c.textContent = String(errLog().length); }
+      var bErr = document.getElementById('btn-error-log');
+      if (bErr) bErr.onclick = function(){
+        var v = document.getElementById('error-log-view'); if (!v) return;
+        if (v.style.display === 'none') {
+          var a = errLog();
+          v.textContent = a.length ? a.map(function(x){ return x.t + ' [' + x.type + '] ' + x.msg; }).join('\n') : '(لا أخطاء مسجلة)';
+          v.style.display = 'block';
+        } else { v.style.display = 'none'; }
+      };
+      var bClr = document.getElementById('btn-error-clear');
+      if (bClr) bClr.onclick = function(){ try { localStorage.removeItem('ym_error_log'); } catch (e) {} refreshErrCount(); var v = document.getElementById('error-log-view'); if (v) { v.style.display = 'none'; } };
+      refreshErrCount();
+    })();
+    </script>
 </body>
 </html>
