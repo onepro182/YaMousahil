@@ -14928,7 +14928,11 @@ body.landing-mode #landing-actions{display:flex;}
         box.id = 'landing-actions';
         box.innerHTML = '<a class="landing-btn" href="https://github.com/onepro182/YaMousahil/releases/latest" target="_blank" rel="noopener">🤖 تحميل البرنامج لأندرويد (APK)</a>'
             + '<button type="button" class="landing-btn" id="landing-ios">🍎 تحميل لآيفون (تثبيت من المتصفح)</button>'
-            + '<button type="button" class="landing-btn alt" id="landing-web">🌐 استعمال المنصة عبر المتصفح</button>';
+            + '<button type="button" class="landing-btn alt" id="landing-web">🌐 استعمال المنصة عبر المتصفح</button>'
+            + '<div style="display:flex;gap:12px;justify-content:center;margin-top:6px;flex-wrap:wrap;">'
+            + '<div style="text-align:center;background:#fff;border-radius:12px;padding:10px;"><img src="assets/qr-android.png" alt="QR أندرويد" style="width:120px;height:120px;display:block;"><div style="color:#12312a;font-size:.8rem;font-weight:700;margin-top:4px;">🤖 أندرويد — امسح للتحميل</div></div>'
+            + '<div style="text-align:center;background:#fff;border-radius:12px;padding:10px;"><img src="assets/qr-iphone.png" alt="QR آيفون" style="width:120px;height:120px;display:block;"><div style="color:#12312a;font-size:.8rem;font-weight:700;margin-top:4px;">🍎 آيفون — امسح وثبّت</div></div>'
+            + '</div>';
         grid.parentNode.insertBefore(box, grid.nextSibling);
         document.getElementById('landing-ios').addEventListener('click', function(){
             var d = document.getElementById('ios-dialog'); if (d) d.style.display = 'flex';
