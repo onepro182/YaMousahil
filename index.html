@@ -4688,6 +4688,7 @@
                         <iframe id="live-iframe" title="بث مباشر" data-src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
                         <video id="live-video" controls autoplay muted playsinline style="display:none;width:100%;background:#000;"></video>
                         <div id="live-error" style="display:none;padding:18px;text-align:center;color:var(--gold-light);line-height:1.8;">⚠️ تعذر تشغيل البث (خطأ 153).<br>قد يكون البث متوقفاً مؤقتاً — <a id="live-error-link" href="https://www.youtube.com/watch?v=QnVCZfn2b-U" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:underline;">اضغط هنا للفتح في YouTube</a> أو أعد المحاولة بعد قليل.</div>
+                        <div id="live-notice" style="display:none;padding:28px 18px;text-align:center;color:var(--gold-light);line-height:2;"></div>
                         <div class="live-player-meta">📺 <span id="live-meta">الحرم المكي </span></div>
                     </div>
                 </div>
@@ -5693,7 +5694,7 @@
                                     <p class="about-desc" data-i18n="about_desc">اكتشف YaMousahil، التطبيق الذي يجمع بين روحانية القرآن الكريم وسهولة الوصول إلى الخدمات الإيمانية والصحية واليومية، في تجربة رقمية متكاملة صُممت لتكون قريبة منك أينما كنت.</p>
                                     <div class="contact-info"><p class="about-credit">مع تحياتي: <strong>مهندس/ جمال ـ ح ـ</strong></p><p class="about-dua">نسألكم الدعاء 🤲</p><a href="assets/YaMousahil-latest.apk" download="YaMousahil-latest.apk" target="_blank" style="display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:8px 14px;border-radius:12px;border:1px solid var(--gold);background:rgba(212,175,55,0.12);color:#ffee9e;font-family:var(--font);font-weight:700;font-size:.85rem;text-decoration:none;">📲 تحميل أحدث إصدار من التطبيق (APK)</a></div>
                                     <div class="setting-row setting-row--inline" style="margin-top:12px;"><div class="setting-title">تحديث التطبيق</div><div class="toggle-group"><button type="button" class="group-btn" id="btn-check-update">🔄 البحث عن تحديث</button></div></div>
-                                    <div id="update-status" style="font-size:.85rem;color:var(--text-dim);text-align:center;margin:6px 0;">الإصدار الحالي: <b id="app-version">2.0.0</b></div>
+                                    <div id="update-status" style="font-size:.85rem;color:var(--text-dim);text-align:center;margin:6px 0;">الإصدار الحالي: <b id="app-version">2.1.0</b></div>
                                     <div class="setting-row setting-row--inline"><div class="setting-title">سجل الأخطاء</div><div class="toggle-group"><button type="button" class="group-btn" id="btn-error-log">عرض (<span id="error-log-count">0</span>)</button><button type="button" class="group-btn" id="btn-error-clear">مسح</button></div></div>
                                     <pre id="error-log-view" style="display:none;max-height:160px;overflow:auto;font-size:.7rem;background:rgba(0,0,0,.3);padding:8px;border-radius:8px;direction:ltr;text-align:left;"></pre>
                                     <div class="about-actions">
@@ -12478,7 +12479,7 @@ function notifyPrayer(prayerKey, isTest, mode) {
             } catch (e3) { return false; }
         };
         // Service Worker (notifications/alertes en arrière-plan quand possible)
-        var APP_VERSION = '2.0.0';
+        var APP_VERSION = '2.1.0';
         (function registerYaSw(){
             try {
                 if (!('serviceWorker' in navigator)) return;
@@ -12646,16 +12647,27 @@ function notifyPrayer(prayerKey, isTest, mode) {
         document.getElementById('card-tasbih').onclick = () => { if(typeof radioPlaying!=='undefined'&&radioPlaying)stopRadio(); if(typeof marocPlaying!=='undefined'&&marocPlaying)stopMarocPlayer(); showScreen(islamiyatScreen); initIslamiyat(); activatePane('tasbih'); };
         var LIVE_POSTERS = { haram: 'https://makkahlive.org/posters/makkah.webp', nabawi: 'https://makkahlive.org/posters/madinah.webp', aqsa: 'https://makkahlive.org/posters/aqsa.webp', hajj: 'https://makkahlive.org/logo.webp', assadissa: 'https://www.snrt.ma/sites/default/files/2023-04/assadissa.png' };
         var LIVE_DEFAULTS = [
-            { id: 'haram', name: 'الحرم المكي', icon: '🕋', url: 'https://www.youtube.com/watch?v=QnVCZfn2b-U', embed: 'https://www.youtube.com/embed/eC4LfEVxvKg?autoplay=1&mute=1', hls: 'https://win.holol.com/live/quran/playlist.m3u8', fallback: 'https://aloula.sba.sa/live/quran' },
-            { id: 'nabawi', name: 'المسجد النبوي مباشر', icon: '🕌', url: 'https://www.youtube.com/watch?v=9IgAF7X58ko', embed: 'https://www.youtube.com/embed/Rs7St51oDDc?autoplay=1&mute=1', hls: 'https://win.holol.com/live/sunnah/playlist.m3u8', fallback: 'https://makkahlive.org/live/nabawi' },
-            { id: 'assadissa', name: 'السادسة (SNRT)', icon: '📺', url: 'https://snrtlive.ma/ar/assadissa', embed: 'https://snrt.player.easybroadcast.io/events/73_assadissa_7b7u5n1', hls: '', fallback: '' },
-            { id: 'aqsa', name: 'المسجد الأقصى مباشر', icon: '🕌', url: '', embed: '', hls: '', fallback: '' },
-            { id: 'hajj', name: 'بث الحج', icon: '📿', url: '', embed: '', hls: '', fallback: '' }
+            { id: 'haram', name: 'الحرم المكي', icon: '🕋', url: 'https://www.youtube.com/watch?v=QnVCZfn2b-U', embed: 'https://www.youtube.com/embed/eC4LfEVxvKg?autoplay=1&mute=1', hls: 'https://win.holol.com/live/quran/playlist.m3u8', fallback: 'https://aloula.sba.sa/live/quran', sources: [ { t: 'hls', u: 'https://win.holol.com/live/quran/playlist.m3u8' }, { t: 'embed', u: 'https://www.youtube.com/embed/eC4LfEVxvKg?autoplay=1&mute=1' }, { t: 'embed', u: 'https://aloula.sba.sa/live/quran' } ] },
+            { id: 'nabawi', name: 'المسجد النبوي مباشر', icon: '🕌', url: 'https://www.youtube.com/watch?v=9IgAF7X58ko', embed: 'https://www.youtube.com/embed/Rs7St51oDDc?autoplay=1&mute=1', hls: 'https://win.holol.com/live/sunnah/playlist.m3u8', fallback: 'https://makkahlive.org/live/nabawi', sources: [ { t: 'hls', u: 'https://win.holol.com/live/sunnah/playlist.m3u8' }, { t: 'embed', u: 'https://www.youtube.com/embed/Rs7St51oDDc?autoplay=1&mute=1' }, { t: 'embed', u: 'https://makkahlive.org/live/nabawi' }, { t: 'embed', u: 'https://aloula.sba.sa/live/sunnah' } ] },
+            { id: 'assadissa', name: 'السادسة (SNRT)', icon: '📺', url: 'https://snrtlive.ma/ar/assadissa', embed: 'https://snrt.player.easybroadcast.io/events/73_assadissa_7b7u5n1', hls: '', fallback: '', sources: [ { t: 'embed', u: 'https://snrt.player.easybroadcast.io/events/73_assadissa_7b7u5n1' }, { t: 'embed', u: 'https://snrtlive.ma/ar/assadissa' } ] },
+            { id: 'aqsa', name: 'المسجد الأقصى مباشر', icon: '🕌', url: 'https://makkahlive.org/live/aqsa', embed: 'https://makkahlive.org/live/aqsa', hls: '', fallback: '', sources: [ { t: 'embed', u: 'https://makkahlive.org/live/aqsa' } ] },
+            { id: 'hajj', name: 'بث الحج', icon: '📿', url: '', embed: '', hls: '', fallback: '', sources: [] }
         ];
+        function isHajjSeason() { try { var p = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { month: 'numeric', day: 'numeric' }).formatToParts(new Date()); var m = 0, d = 0; p.forEach(function (x) { if (x.type === 'month') m = parseInt(x.value, 10); if (x.type === 'day') d = parseInt(x.value, 10); }); return m === 12 && d >= 8 && d <= 13; } catch (e) { return false; } }
+        function liveNormalizeSources(ch) {
+            if (Array.isArray(ch.sources) && ch.sources.length) return ch.sources.filter(function (x) { return x && x.u; });
+            var out = [];
+            if (ch.hls) out.push({ t: 'hls', u: ch.hls });
+            if (ch.embed) out.push({ t: 'embed', u: ch.embed });
+            if (ch.fallback) out.push({ t: 'embed', u: ch.fallback });
+            return out;
+        }
         var LIVE_KEY = 'YaMousahil_live_channels_v1';
         function getLiveChannels() {
-            try { var s = localStorage.getItem(LIVE_KEY); if (s) { var a = JSON.parse(s); if (Array.isArray(a) && a.length) { a.forEach(c => { if (c.embed && /youtube\.com\/embed\//.test(c.embed)) { var mm = c.embed.match(/embed\/([A-Za-z0-9_-]{11})/); if (mm) c.embed = 'https://www.youtube.com/embed/' + mm[1] + '?rel=0'; } }); return a; } } } catch (e) {}
-            return JSON.parse(JSON.stringify(LIVE_DEFAULTS));
+            try { var s = localStorage.getItem(LIVE_KEY); if (s) { var a = JSON.parse(s); if (Array.isArray(a) && a.length) { a.forEach(c => { if (c.embed && /youtube\.com\/embed\//.test(c.embed)) { var mm = c.embed.match(/embed\/([A-Za-z0-9_-]{11})/); if (mm) c.embed = 'https://www.youtube.com/embed/' + mm[1] + '?rel=0'; } c.sources = liveNormalizeSources(c); }); return a; } } } catch (e) {}
+            var defs = JSON.parse(JSON.stringify(LIVE_DEFAULTS));
+            defs.forEach(function (c) { c.sources = liveNormalizeSources(c); });
+            return defs;
         }
         function saveLiveChannels(list) { try { localStorage.setItem(LIVE_KEY, JSON.stringify(list)); } catch (e) {} }
         function classifyLiveUrl(u) {
@@ -12672,8 +12684,10 @@ function notifyPrayer(prayerKey, isTest, mode) {
             var activeId = document.querySelector('#live-cat-list .adhkar-cat-item.active') ? document.querySelector('#live-cat-list .adhkar-cat-item.active').getAttribute('data-live') : null;
             box.innerHTML = '';
             list.forEach(ch => {
+                ch.sources = liveNormalizeSources(ch);
+                if (ch.id === 'hajj' && !ch.sources.length && isHajjSeason()) { var hh = list.filter(function (x) { return x.id === 'haram'; })[0]; if (hh) ch.sources = liveNormalizeSources(hh).slice(); }
                 var item = document.createElement('div');
-                var empty = !ch.url && !ch.embed && !ch.hls;
+                var empty = !ch.sources.length;
                 item.className = 'adhkar-cat-item' + (empty ? ' live-empty' : '');
                 if (ch.id === activeId) item.classList.add('active');
                 item.setAttribute('data-live', ch.id);
@@ -12681,6 +12695,7 @@ function notifyPrayer(prayerKey, isTest, mode) {
                 item.setAttribute('data-embed', ch.embed || '');
                 if (ch.hls) item.setAttribute('data-hls', ch.hls);
                 if (ch.fallback) item.setAttribute('data-fallback', ch.fallback);
+                item.setAttribute('data-sources', JSON.stringify(ch.sources));
                 item.setAttribute('data-name', ch.name || '');
                 item.innerHTML = '<span class="cat-icon">' + (ch.icon || '📺') + '</span><span>' + escapeHtml(ch.name || '') + '</span>' + (empty ? '<span class="live-empty-tag">قريباً</span>' : '');
                 item.onclick = () => selectLiveChannel(item);
@@ -12727,15 +12742,18 @@ function notifyPrayer(prayerKey, isTest, mode) {
             inName.type = 'text'; inName.value = ch.name || ''; inName.placeholder = 'اسم القناة';
             inName.style.cssText = 'flex:1;background:var(--glass-bg);border:1px solid var(--glass-border);color:var(--text-main);border-radius:8px;padding:8px 10px;font-family:var(--font);';
             var inUrl = document.createElement('input');
-            inUrl.type = 'text'; inUrl.value = ch.embed || ch.hls || ch.url || ''; inUrl.placeholder = 'الرابط'; inUrl.dir = 'ltr';
+            inUrl.type = 'text'; inUrl.value = (Array.isArray(ch.sources) && ch.sources.length ? ch.sources.map(function (x) { return x.u; }).join(', ') : (ch.embed || ch.hls || ch.url || '')); inUrl.placeholder = 'الرابط — روابط احتياطية افصل بينها بفاصلة'; inUrl.dir = 'ltr';
             inUrl.style.cssText = 'flex:2;background:var(--glass-bg);border:1px solid var(--glass-border);color:var(--text-main);border-radius:8px;padding:8px 10px;font-family:var(--font);text-align:left;';
             var saveBtn = document.createElement('button');
             saveBtn.type = 'button'; saveBtn.className = 'file-btn'; saveBtn.style.border = '1px solid var(--gold)'; saveBtn.style.color = 'var(--gold)'; saveBtn.textContent = '💾';
             var cancelBtn = document.createElement('button');
             cancelBtn.type = 'button'; cancelBtn.className = 'file-btn'; cancelBtn.style.border = '1px solid var(--glass-border)'; cancelBtn.style.color = 'var(--text-dim)'; cancelBtn.textContent = '✕';
             saveBtn.onclick = () => {
-                var c = classifyLiveUrl(inUrl.value.trim());
-                list[idx] = { id: ch.id, name: inName.value.trim() || ch.name, icon: ch.icon || '📺', url: c.url, embed: c.embed, hls: c.hls, fallback: ch.fallback || '' };
+                var parts = inUrl.value.split(/[\n,]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+                var srcs = [];
+                parts.forEach(function (u) { var cc = classifyLiveUrl(u); var su = cc.hls || cc.embed || cc.url; if (su) srcs.push({ t: cc.hls ? 'hls' : 'embed', u: su }); });
+                var c = classifyLiveUrl(parts[0] || '');
+                list[idx] = { id: ch.id, name: inName.value.trim() || ch.name, icon: ch.icon || '📺', url: c.url, embed: c.embed, hls: c.hls, fallback: ch.fallback || '', sources: srcs };
                 saveLiveChannels(list);
                 form.remove(); wrap.style.display = 'flex';
                 renderLiveAdmin(); renderLiveMenu();
@@ -12745,33 +12763,90 @@ function notifyPrayer(prayerKey, isTest, mode) {
             box.insertBefore(form, wrap.nextSibling);
             inName.focus();
         }
+        var _liveSrc = { list: [], idx: 0, stallTimer: null, lastTime: -1, ytTimer: null, fatalN: 0 };
+        function liveShowNotice(html) {
+            var n = document.getElementById('live-notice'); if (!n) return;
+            liveClearWatchers(); stopLiveHls();
+            var fr = document.getElementById('live-iframe'); if (fr) { fr.src = ''; fr.style.display = 'none'; }
+            var vid = document.getElementById('live-video'); if (vid) { try { vid.pause(); } catch (e) {} try { vid.removeAttribute('src'); vid.load(); } catch (e) {} vid.style.display = 'none'; }
+            var err = document.getElementById('live-error'); if (err) err.style.display = 'none';
+            n.innerHTML = html; n.style.display = 'block';
+        }
+        function liveHideNotice() { var n = document.getElementById('live-notice'); if (n) n.style.display = 'none'; }
         function selectLiveChannel(item) {
             if (!item) return;
             document.querySelectorAll('#live-cat-list .adhkar-cat-item').forEach(el => el.classList.remove('active'));
             item.classList.add('active');
-            var url = item.getAttribute('data-url'); var embed = item.getAttribute('data-embed'); var hlsUrl = item.getAttribute('data-hls'); var fb = item.getAttribute('data-fallback'); var name = item.getAttribute('data-name'); var key = item.getAttribute('data-live');
-            var fr = document.getElementById('live-iframe');
-            var vid = document.getElementById('live-video');
+            var name = item.getAttribute('data-name'); var key = item.getAttribute('data-live');
+            var url = item.getAttribute('data-url');
+            var sources = [];
+            try { sources = JSON.parse(item.getAttribute('data-sources') || '[]'); } catch (e) {}
             var t = document.getElementById('live-title'); if (t) t.textContent = name;
             var p = document.getElementById('live-poster'); if (p) p.src = LIVE_POSTERS[key] || 'https://makkahlive.org/logo.webp';
             var l = document.getElementById('live-open-link'); if (l) { l.href = url || '#'; l.style.opacity = url ? '1' : '.4'; }
-            var m = document.getElementById('live-meta');
-            var err = document.getElementById('live-error');
-            var fm = document.getElementById('live-file-mode');
-            if (hlsUrl && vid) {
-                if (fr) { fr.src = ''; fr.style.display = 'none'; }
-                vid.style.display = 'block';
-                if (fm) fm.style.display = 'none';
-                if (m) m.textContent = name;
-                if (err) err.style.display = 'none';
-                playLiveHls(hlsUrl);
+            var m = document.getElementById('live-meta'); if (m) m.textContent = name;
+            if (!sources.length) {
+                if (key === 'hajj') {
+                    liveShowNotice('<div style="font-size:2.2rem;margin-bottom:10px;">🕋</div>بث الحج المباشر يُتاح فقط خلال موسم الحج (8–13 ذو الحجة).<br><span style="color:var(--text-dim);font-size:.9rem;">يعود البث هنا تلقائيًا في وقته بإذن الله — باقي القنوات تعمل بشكل طبيعي.</span>');
+                } else {
+                    liveShowNotice('<div style="font-size:2.2rem;margin-bottom:10px;">📺</div>لم يُضَف مصدر بث لهذه القناة بعد.<br><span style="color:var(--text-dim);font-size:.9rem;">يمكن إضافته من ⚙ إدارة القنوات.</span>');
+                }
                 return;
             }
-            if (vid) { try { vid.pause(); } catch (e) {} try { vid.removeAttribute('src'); vid.load(); } catch (e) {} vid.style.display = 'none'; }
-            stopLiveHls();
-            if (embed) { if (fr && fr.src !== embed) fr.src = embed; if (fr) fr.style.display = 'block'; if (fm) fm.style.display = 'none'; if (m) m.textContent = name; if (err) err.style.display = 'none'; }
-            else if (fb) { if (fr && fr.src !== fb) fr.src = fb; if (fr) fr.style.display = 'block'; if (fm) fm.style.display = 'none'; if (m) m.textContent = name; if (err) err.style.display = 'none'; }
-            else { if (fr) fr.src = ''; if (m) m.textContent = name + ' — لا يوجد بث حالياً'; }
+            liveHideNotice();
+            _liveSrc.list = sources; _liveSrc.idx = 0; _liveSrc.fatalN = 0;
+            livePlayCurrent();
+        }
+        function livePlayCurrent() {
+            var s = _liveSrc.list[_liveSrc.idx]; if (!s) { liveAllFailed(); return; }
+            var fr = document.getElementById('live-iframe'); var vid = document.getElementById('live-video');
+            var err = document.getElementById('live-error'); if (err) err.style.display = 'none';
+            liveClearWatchers();
+            liveUpdateSourceBadge();
+            if (s.t === 'hls' && vid) {
+                if (fr) { fr.src = ''; fr.style.display = 'none'; }
+                vid.style.display = 'block';
+                playLiveHls(s.u);
+            } else {
+                stopLiveHls();
+                if (vid) { try { vid.pause(); } catch (e) {} try { vid.removeAttribute('src'); vid.load(); } catch (e) {} vid.style.display = 'none'; }
+                if (fr) {
+                    var u = s.u;
+                    var isYt = /youtube\.com\/embed\//.test(u);
+                    if (isYt && u.indexOf('enablejsapi') < 0) u += (u.indexOf('?') < 0 ? '?' : '&') + 'enablejsapi=1';
+                    fr.style.display = 'block';
+                    if (fr.src !== u) fr.src = u;
+                    if (isYt) { _liveSrc.ytTimer = setTimeout(function () { liveNextSource(); }, 25000); }
+                }
+            }
+        }
+        function liveUpdateSourceBadge() {
+            var m = document.getElementById('live-meta'); if (!m) return;
+            var name = document.getElementById('live-title') ? document.getElementById('live-title').textContent : '';
+            m.textContent = name + (_liveSrc.list.length > 1 ? ' — المصدر ' + (_liveSrc.idx + 1) + '/' + _liveSrc.list.length : '');
+        }
+        function liveClearWatchers() {
+            if (_liveSrc.stallTimer) { clearInterval(_liveSrc.stallTimer); _liveSrc.stallTimer = null; }
+            if (_liveSrc.ytTimer) { clearTimeout(_liveSrc.ytTimer); _liveSrc.ytTimer = null; }
+            _liveSrc.lastTime = -1;
+        }
+        function liveNextSource() {
+            if (!_liveSrc.list.length) return;
+            _liveSrc.idx++;
+            var m = document.getElementById('live-meta');
+            if (_liveSrc.idx < _liveSrc.list.length) {
+                if (m) m.textContent = '⚠️ المصدر لا يعمل — تجربة مصدر بديل…';
+                setTimeout(livePlayCurrent, 500);
+            } else { liveAllFailed(); }
+        }
+        function liveAllFailed() {
+            liveClearWatchers(); stopLiveHls();
+            var vid = document.getElementById('live-video'); if (vid) { try { vid.pause(); } catch (e) {} vid.style.display = 'none'; }
+            var fr = document.getElementById('live-iframe'); if (fr) { fr.src = ''; fr.style.display = 'none'; }
+            var err = document.getElementById('live-error'); if (err) err.style.display = 'block';
+            var a = document.querySelector('#live-cat-list .adhkar-cat-item.active');
+            var l = document.getElementById('live-error-link');
+            if (l && a) l.href = a.getAttribute('data-url') || '#';
         }
         var _liveHls = null;
         function stopLiveHls() { try { if (_liveHls) { _liveHls.destroy(); _liveHls = null; } } catch (e) {} }
@@ -12780,14 +12855,25 @@ function notifyPrayer(prayerKey, isTest, mode) {
             if (!vid) return;
             stopLiveHls();
             vid.pause(); vid.removeAttribute('src'); vid.load();
-            var onErr = () => { var err = document.getElementById('live-error'); if (err) err.style.display = 'block'; };
+            var onErr = () => { liveNextSource(); };
+            _liveSrc.fatalN = 0;
+            _liveSrc.stallTimer = setInterval(function () {
+                try {
+                    if (!vid || vid.paused || vid.style.display === 'none') { _liveSrc.lastTime = -1; return; }
+                    if (_liveSrc.lastTime >= 0 && Math.abs(vid.currentTime - _liveSrc.lastTime) < 0.05) {
+                        vid._stallN = (vid._stallN || 0) + 1;
+                        if (vid._stallN >= 3) { vid._stallN = 0; liveNextSource(); return; }
+                    } else vid._stallN = 0;
+                    _liveSrc.lastTime = vid.currentTime;
+                } catch (e) {}
+            }, 4000);
             if (!window.Hls && !vid.canPlayType('application/vnd.apple.mpegurl')) { ensureHls().then(function(){ playLiveHls(src); }).catch(onErr); return; }
             if (window.Hls && Hls.isSupported()) {
                 _liveHls = new Hls({ backBufferLength: 90 });
                 _liveHls.loadSource(src);
                 _liveHls.attachMedia(vid);
                 _liveHls.on(Hls.Events.MANIFEST_PARSED, () => { vid.play().catch(() => {}); });
-                _liveHls.on(Hls.Events.ERROR, (ev, data) => { if (data && data.fatal) { if (data.type === Hls.ErrorTypes.NETWORK_ERROR) { try { _liveHls.startLoad(); } catch (e) {} } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) { try { _liveHls.recoverMediaError(); } catch (e) { onErr(); } } else { onErr(); } } });
+                _liveHls.on(Hls.Events.ERROR, (ev, data) => { if (data && data.fatal) { _liveSrc.fatalN++; if (_liveSrc.fatalN > 1) { onErr(); return; } if (data.type === Hls.ErrorTypes.NETWORK_ERROR) { try { _liveHls.startLoad(); } catch (e) { onErr(); } } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) { try { _liveHls.recoverMediaError(); } catch (e) { onErr(); } } else { onErr(); } } });
             } else if (vid.canPlayType('application/vnd.apple.mpegurl')) {
                 vid.src = src;
                 vid.addEventListener('loadedmetadata', () => vid.play().catch(() => {}), { once: true });
@@ -12797,17 +12883,11 @@ function notifyPrayer(prayerKey, isTest, mode) {
         window.addEventListener('message', function (e) {
             try {
                 var d = e.data;
-                if (d && d.event === 'onError') {
-                    var err = document.getElementById('live-error');
-                    var a = document.querySelector('#live-cat-list .adhkar-cat-item.active');
-                    var fb = a ? a.getAttribute('data-fallback') : '';
-                    var fr = document.getElementById('live-iframe');
-                    if (fb && fr) fr.src = fb;
-                    else if (err) err.style.display = 'block';
-                    var l = document.getElementById('live-error-link');
-                    if (l && a) l.href = a.getAttribute('data-url') || '#';
+                if (d && d.event === 'onError') { try { liveNextSource(); } catch (e) {} }
+                if (d && d.event === 'onStateChange' && d.info === 1) {
+                    if (_liveSrc.ytTimer) { clearTimeout(_liveSrc.ytTimer); _liveSrc.ytTimer = null; }
+                    var err2 = document.getElementById('live-error'); if (err2) err2.style.display = 'none';
                 }
-                if (d && d.event === 'onStateChange' && d.info === 1) { var err2 = document.getElementById('live-error'); if (err2) err2.style.display = 'none'; }
             } catch (_) {}
         });
         // ===== METEO (Open-Meteo, localisation sélectionnée) =====
@@ -13215,8 +13295,11 @@ const FM6OA_ALL_CITIES = {}; FM6OA_REGIONS.forEach(g => g.items.forEach(it => FM
                 var rawUrl = urlEl ? urlEl.value.trim() : '';
                 if (!name || !rawUrl) { alert('الرجاء إدخال اسم القناة والرابط'); return; }
                 var list = getLiveChannels();
-                var c = classifyLiveUrl(rawUrl);
-                list.push({ id: 'ch' + Date.now(), name: name, icon: '📺', url: c.url, embed: c.embed, hls: c.hls, fallback: '' });
+                var partsA = rawUrl.split(/[\n,]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+                var srcsA = [];
+                partsA.forEach(function (u) { var cc = classifyLiveUrl(u); var su = cc.hls || cc.embed || cc.url; if (su) srcsA.push({ t: cc.hls ? 'hls' : 'embed', u: su }); });
+                var c = classifyLiveUrl(partsA[0] || rawUrl);
+                list.push({ id: 'ch' + Date.now(), name: name, icon: '📺', url: c.url, embed: c.embed, hls: c.hls, fallback: '', sources: srcsA });
                 saveLiveChannels(list);
                 if (nameEl) nameEl.value = '';
                 if (urlEl) urlEl.value = '';
