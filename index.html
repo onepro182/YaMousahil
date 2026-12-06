@@ -12480,7 +12480,7 @@ function notifyPrayer(prayerKey, isTest, mode) {
             } catch (e3) { return false; }
         };
         // Service Worker (notifications/alertes en arrière-plan quand possible)
-        var APP_VERSION = '2.3.0';
+        var APP_VERSION = '2.3.1';
         (function registerYaSw(){
             try {
                 if (!('serviceWorker' in navigator)) return;
@@ -14899,6 +14899,59 @@ body.theme-teal #settings-modal .modal-buttons{background:#fff !important;}
 (function(){
     function hideApkBtn(){ try { if (typeof window.__APK_BUILD__ === 'number') { var a = document.getElementById('btn-apk-download'); if (a) a.style.display = 'none'; } } catch(e){} }
     hideApkBtn(); setInterval(hideApkBtn, 1500);
+})();
+</script>
+<style id="landing-css">
+body.landing-mode #home-screen .screen-nav-container,
+body.landing-mode #home-screen .section-title,
+body.landing-mode #home-screen .app-card{display:none!important;}
+body.landing-mode #home-screen #card-prayer-fm6oa{display:flex!important;}
+#landing-actions{display:none;flex-direction:column;gap:10px;margin:14px 0;padding:0 4px;}
+body.landing-mode #landing-actions{display:flex;}
+.landing-btn{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;border-radius:14px;border:1px solid var(--gold);background:rgba(212,175,55,.14);color:#ffe9a8;font-family:var(--font);font-weight:700;font-size:1rem;text-decoration:none;cursor:pointer;text-align:center;}
+.landing-btn.alt{background:rgba(255,255,255,.05);border-color:var(--glass-border);color:#efe9dc;}
+#ios-dialog{display:none;position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);align-items:center;justify-content:center;padding:16px;}
+</style>
+<script>
+(function(){
+    function isApk(){ return typeof window.__APK_BUILD__ === 'number'; }
+    function entered(){ try { return localStorage.getItem('ym-web-full') === '1'; } catch(e){ return false; } }
+    function apply(){
+        if (isApk() || entered() || window.__ymEnterWeb) { document.body.classList.remove('landing-mode'); return; }
+        document.body.classList.add('landing-mode');
+    }
+    function ensureBlock(){
+        if (document.getElementById('landing-actions')) return;
+        var anchor = document.getElementById('card-prayer-fm6oa');
+        if (!anchor) return;
+        var grid = anchor.parentNode;
+        var box = document.createElement('div');
+        box.id = 'landing-actions';
+        box.innerHTML = '<a class="landing-btn" href="https://github.com/onepro182/YaMousahil/releases/latest" target="_blank" rel="noopener">🤖 تحميل البرنامج لأندرويد (APK)</a>'
+            + '<button type="button" class="landing-btn" id="landing-ios">🍎 تحميل لآيفون (تثبيت من المتصفح)</button>'
+            + '<button type="button" class="landing-btn alt" id="landing-web">🌐 استعمال المنصة عبر المتصفح</button>';
+        grid.insertBefore(box, anchor.nextSibling);
+        document.getElementById('landing-ios').addEventListener('click', function(){
+            var d = document.getElementById('ios-dialog'); if (d) d.style.display = 'flex';
+        });
+        document.getElementById('landing-web').addEventListener('click', function(){
+            window.__ymEnterWeb = true;
+            try { localStorage.setItem('ym-web-full', '1'); } catch(e){}
+            apply();
+        });
+        var dlg = document.createElement('div');
+        dlg.id = 'ios-dialog';
+        dlg.innerHTML = '<div style="background:#12312a;border:1px solid var(--gold);border-radius:14px;padding:22px 20px;max-width:340px;color:#efe9dc;font-family:var(--font);line-height:2;">'
+            + '<div style="font-size:1.05rem;font-weight:700;color:var(--gold-light);margin-bottom:8px;">🍎 التثبيت على آيفون</div>'
+            + '<div style="font-size:.9rem;">1. افتح هذا الموقع في <b>Safari</b><br>2. اضغط زر <b>المشاركة</b> (مربع بسهم للأعلى)<br>3. اختر «<b>إضافة إلى الشاشة الرئيسية</b>»<br>4. اضغط «إضافة» — سيظهر التطبيق كأيقونة</div>'
+            + '<button type="button" id="ios-dialog-close" style="margin-top:14px;padding:8px 22px;border-radius:20px;border:1px solid var(--gold);background:rgba(212,175,55,.2);color:#ffe9a8;font-family:var(--font);cursor:pointer;">حسنًا</button></div>';
+        document.body.appendChild(dlg);
+        document.getElementById('ios-dialog-close').addEventListener('click', function(){ dlg.style.display = 'none'; });
+        dlg.addEventListener('click', function(e){ if (e.target === dlg) dlg.style.display = 'none'; });
+    }
+    ensureBlock();
+    apply();
+    setInterval(function(){ ensureBlock(); apply(); }, 500);
 })();
 </script>
 </body>
