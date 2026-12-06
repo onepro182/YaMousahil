@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -14896,6 +14896,11 @@ body.live-fs #live-screen #live-video{width:100%!important;height:100%!important
 <style>
 #settings-modal .modal-buttons{position:sticky;bottom:0;background:#0e2a21;padding:12px 6px 6px;margin:10px -6px 0;z-index:5;border-top:1px solid rgba(212,175,55,.25);}
 body.theme-teal #settings-modal .modal-buttons{background:#fff !important;}
+@media (max-width:768px){
+#settings-modal.active .modal-buttons{position:fixed;left:0;right:0;bottom:0;margin:0;z-index:1001;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:#0e2a21;border-top:1px solid rgba(212,175,55,.25);}
+body.theme-teal #settings-modal.active .modal-buttons{background:#fff !important;}
+#settings-modal.active .settings-content{padding-bottom:96px !important;}
+}
 </style>
 <script>
 (function(){
