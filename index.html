@@ -14922,15 +14922,14 @@ body.landing-mode #landing-actions{display:flex;}
     }
     function ensureBlock(){
         if (document.getElementById('landing-actions')) return;
-        var anchor = document.getElementById('card-prayer-fm6oa');
-        if (!anchor) return;
-        var grid = anchor.parentNode;
+        var grid = document.getElementById('home-islamiyat-grid');
+        if (!grid) return;
         var box = document.createElement('div');
         box.id = 'landing-actions';
         box.innerHTML = '<a class="landing-btn" href="https://github.com/onepro182/YaMousahil/releases/latest" target="_blank" rel="noopener">🤖 تحميل البرنامج لأندرويد (APK)</a>'
             + '<button type="button" class="landing-btn" id="landing-ios">🍎 تحميل لآيفون (تثبيت من المتصفح)</button>'
             + '<button type="button" class="landing-btn alt" id="landing-web">🌐 استعمال المنصة عبر المتصفح</button>';
-        grid.insertBefore(box, anchor.nextSibling);
+        grid.parentNode.insertBefore(box, grid.nextSibling);
         document.getElementById('landing-ios').addEventListener('click', function(){
             var d = document.getElementById('ios-dialog'); if (d) d.style.display = 'flex';
         });
