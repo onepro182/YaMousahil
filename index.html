@@ -3134,6 +3134,22 @@ body.is-mobile [id$="-screen"] .header-prayers .title-prayers p{text-align:cente
 [id$="-screen"]:not(#home-screen) > header .back-btn,
 body.is-mobile [id$="-screen"]:not(#home-screen) > header .back-btn{display:none !important;}
 #others-screen{display:none;flex-direction:column;height:100%;width:100%;gap:15px;}
+#fm6oa-screen .fm6oa-topbar{flex-wrap:nowrap !important;gap:8px !important;}
+#fm6oa-screen .fm6oa-city-row{min-width:0 !important;flex:1 1 auto !important;gap:6px !important;}
+#fm6oa-screen .fm6oa-city-select{min-width:0 !important;flex:1 !important;padding:8px 8px !important;}
+#fm6oa-screen .fm6oa-tabs{min-width:0 !important;flex:0 0 auto !important;gap:4px !important;}
+#fm6oa-screen .fm6oa-tab{padding:8px 9px !important;font-size:.78rem !important;white-space:nowrap !important;}
+#fm6oa-screen .fm6oa-hero{padding:10px 12px 8px !important;}
+#fm6oa-screen .fm6oa-dates{padding:8px 12px !important;}
+#fm6oa-screen #fm6oa-wrap{gap:8px !important;}
+#fm6oa-screen .fm6oa-month-title{margin:0 0 4px !important;font-size:.95rem !important;}
+#fm6oa-screen .fm6oa-month{min-width:0 !important;font-size:.63rem !important;}
+#fm6oa-screen .fm6oa-month th,#fm6oa-screen .fm6oa-month td{padding:4px 2px !important;}
+#fm6oa-screen .fm6oa-month thead th{font-size:.6rem !important;}
+#fm6oa-screen .fm6oa-month .wday{font-size:.6rem !important;}
+#fm6oa-screen .fm6oa-month thead th:nth-child(1),#fm6oa-screen .fm6oa-month tbody td:nth-child(1),
+#fm6oa-screen .fm6oa-month thead th:nth-child(2),#fm6oa-screen .fm6oa-month tbody td:nth-child(2),
+#fm6oa-screen .fm6oa-month thead th:nth-child(3),#fm6oa-screen .fm6oa-month tbody td:nth-child(3){width:auto !important;}
 </style>
 </head>
 <body>
@@ -13262,6 +13278,8 @@ const FM6OA_ALL_CITIES = {}; FM6OA_REGIONS.forEach(g => g.items.forEach(it => FM
             else { noteEl.style.display = 'none'; }
             document.getElementById("fm6oa-status").style.display = 'none';
             document.getElementById("fm6oa-wrap").style.display = 'flex';
+            var _todayTr = document.querySelector('#fm6oa-month-body tr.today');
+            if (_todayTr) setTimeout(function () { try { _todayTr.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }, 80);
             fm6oaStartCountdown(data);
         }
         async function fetchFm6oaTimes() {
@@ -14990,6 +15008,8 @@ body.landing-mode #landing-actions{display:flex;}
 .landing-btn.alt{background:rgba(255,255,255,.05);border-color:var(--glass-border);color:#efe9dc;}
 .landing-qr{flex:0 0 auto;width:52px;height:52px;background:#fff;border-radius:10px;padding:4px;cursor:zoom-in;border:none;align-self:center;}
 .landing-qr img{width:100%;height:100%;display:block;}
+.landing-sep{display:flex;align-items:center;gap:12px;color:var(--gold);font-family:var(--font-quran);font-size:.95rem;font-weight:700;margin-top:8px;text-shadow:0 1px 3px rgba(0,0,0,.6);}
+.landing-sep::before,.landing-sep::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(212,175,55,.35) 22%,var(--gold) 50%,rgba(212,175,55,.35) 78%,transparent);}
 #qr-lightbox{display:none;position:fixed;inset:0;z-index:100002;background:rgba(0,0,0,.85);align-items:center;justify-content:center;padding:24px;flex-direction:column;}
 #qr-lightbox .qr-box{background:#fff;border-radius:16px;padding:14px;}
 #qr-lightbox img{width:min(72vw,300px);height:min(72vw,300px);display:block;}
@@ -15010,11 +15030,18 @@ body.landing-mode #landing-actions{display:flex;}
         if (!grid) return;
         var box = document.createElement('div');
         box.id = 'landing-actions';
-        box.innerHTML = '<div class="landing-row"><a class="landing-btn" href="https://github.com/onepro182/YaMousahil/releases/latest/download/app-release.apk" target="_blank" rel="noopener">🤖 تحميل البرنامج لأندرويد (APK)</a>'
+        box.innerHTML = '<div class="landing-sep">يا مُسهِّل — YaMousahil</div>'
+            + '<div class="landing-row"><a class="landing-btn" href="https://github.com/onepro182/YaMousahil/releases/latest/download/app-release.apk" target="_blank" rel="noopener">🤖 تحميل البرنامج لأندرويد (APK)</a>'
             + '<button type="button" class="landing-qr" data-qr="assets/qr-android.png" data-cap="🤖 أندرويد — امسح للتحميل" aria-label="تكبير QR أندرويد"><img src="assets/qr-android.png" alt="QR أندرويد"></button></div>'
             + '<div class="landing-row"><button type="button" class="landing-btn" id="landing-ios">🍎 تحميل لآيفون (تثبيت من المتصفح)</button>'
             + '<button type="button" class="landing-qr" data-qr="assets/qr-iphone.png" data-cap="🍎 آيفون — امسح وثبّت" aria-label="تكبير QR آيفون"><img src="assets/qr-iphone.png" alt="QR آيفون"></button></div>'
             + '<div class="landing-row"><button type="button" class="landing-btn alt" id="landing-web">🌐 استعمال المنصة عبر المتصفح</button></div>'
+            + '<div class="landing-sep">خدمات — Khadamat</div>'
+            + '<div class="landing-row"><a class="landing-btn" href="https://github.com/onepro182/Khadamat/releases/latest/download/app-release.apk" target="_blank" rel="noopener">🤖 خدمات — تحميل لأندرويد (APK)</a>'
+            + '<button type="button" class="landing-qr" data-qr="assets/qr-kh-android.png" data-cap="🤖 خدمات أندرويد — امسح للتحميل" aria-label="تكبير QR خدمات أندرويد"><img src="assets/qr-kh-android.png" alt="QR خدمات أندرويد"></button></div>'
+            + '<div class="landing-row"><a class="landing-btn" href="https://khadamate.pages.dev/" target="_blank" rel="noopener">🍎 خدمات — آيفون (تثبيت من المتصفح)</a>'
+            + '<button type="button" class="landing-qr" data-qr="assets/qr-kh-iphone.png" data-cap="🍎 خدمات آيفون — امسح وثبّت" aria-label="تكبير QR خدمات آيفون"><img src="assets/qr-kh-iphone.png" alt="QR خدمات آيفون"></button></div>'
+            + '<div class="landing-row"><a class="landing-btn alt" href="https://khadamate.pages.dev/" target="_blank" rel="noopener">🌐 خدمات — الاستعمال عبر المتصفح</a></div>'
 ;
         grid.parentNode.insertBefore(box, grid.nextSibling);
         document.getElementById('landing-ios').addEventListener('click', function(){
