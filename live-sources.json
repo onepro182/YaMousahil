@@ -1,0 +1,21 @@
+{
+  "v": 3,
+  "updated": "2026-12-06",
+  "channels": [
+    { "id": "haram", "sources": [
+      { "t": "hls", "u": "https://cdn-globecast.akamaized.net/live/eds/saudi_quran/hls_roku/index.m3u8" },
+      { "t": "embed", "u": "https://www.youtube.com/embed/dnzs2FgF-CM" },
+      { "t": "embed", "u": "https://aloula.sba.sa/live/quran" }
+    ]},
+    { "id": "nabawi", "sources": [
+      { "t": "hls", "u": "https://cdn-globecast.akamaized.net/live/eds/saudi_sunnah/hls_roku/index.m3u8" },
+      { "t": "embed", "u": "https://aloula.sba.sa/live/sunnah" }
+    ]},
+    { "id": "assadissa", "sources": [
+      { "t": "embed", "u": "https://snrt.player.easybroadcast.io/events/73_assadissa_7b7u5n1" },
+      { "t": "embed", "u": "https://snrtlive.ma/ar/assadissa" }
+    ]},
+    { "id": "aqsa", "sources": [] },
+    { "id": "hajj", "sources": [] }
+  ]
+}

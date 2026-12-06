@@ -5694,7 +5694,7 @@
                                     <p class="about-desc" data-i18n="about_desc">اكتشف YaMousahil، التطبيق الذي يجمع بين روحانية القرآن الكريم وسهولة الوصول إلى الخدمات الإيمانية والصحية واليومية، في تجربة رقمية متكاملة صُممت لتكون قريبة منك أينما كنت.</p>
                                     <div class="contact-info"><p class="about-credit">مع تحياتي: <strong>مهندس/ جمال ـ ح ـ</strong></p><p class="about-dua">نسألكم الدعاء 🤲</p><a href="assets/YaMousahil-latest.apk" download="YaMousahil-latest.apk" target="_blank" style="display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:8px 14px;border-radius:12px;border:1px solid var(--gold);background:rgba(212,175,55,0.12);color:#ffee9e;font-family:var(--font);font-weight:700;font-size:.85rem;text-decoration:none;">📲 تحميل أحدث إصدار من التطبيق (APK)</a></div>
                                     <div class="setting-row setting-row--inline" style="margin-top:12px;"><div class="setting-title">تحديث التطبيق</div><div class="toggle-group"><button type="button" class="group-btn" id="btn-check-update">🔄 البحث عن تحديث</button></div></div>
-                                    <div id="update-status" style="font-size:.85rem;color:var(--text-dim);text-align:center;margin:6px 0;">الإصدار الحالي: <b id="app-version">2.1.1</b></div>
+                                    <div id="update-status" style="font-size:.85rem;color:var(--text-dim);text-align:center;margin:6px 0;">الإصدار الحالي: <b id="app-version">2.2.0</b></div>
                                     <div class="setting-row setting-row--inline"><div class="setting-title">سجل الأخطاء</div><div class="toggle-group"><button type="button" class="group-btn" id="btn-error-log">عرض (<span id="error-log-count">0</span>)</button><button type="button" class="group-btn" id="btn-error-clear">مسح</button></div></div>
                                     <pre id="error-log-view" style="display:none;max-height:160px;overflow:auto;font-size:.7rem;background:rgba(0,0,0,.3);padding:8px;border-radius:8px;direction:ltr;text-align:left;"></pre>
                                     <div class="about-actions">
@@ -12479,7 +12479,7 @@ function notifyPrayer(prayerKey, isTest, mode) {
             } catch (e3) { return false; }
         };
         // Service Worker (notifications/alertes en arrière-plan quand possible)
-        var APP_VERSION = '2.1.1';
+        var APP_VERSION = '2.2.0';
         (function registerYaSw(){
             try {
                 if (!('serviceWorker' in navigator)) return;
@@ -12647,8 +12647,8 @@ function notifyPrayer(prayerKey, isTest, mode) {
         document.getElementById('card-tasbih').onclick = () => { if(typeof radioPlaying!=='undefined'&&radioPlaying)stopRadio(); if(typeof marocPlaying!=='undefined'&&marocPlaying)stopMarocPlayer(); showScreen(islamiyatScreen); initIslamiyat(); activatePane('tasbih'); };
         var LIVE_POSTERS = { haram: 'https://makkahlive.org/posters/makkah.webp', nabawi: 'https://makkahlive.org/posters/madinah.webp', aqsa: 'https://makkahlive.org/posters/aqsa.webp', hajj: 'https://makkahlive.org/logo.webp', assadissa: 'https://www.snrt.ma/sites/default/files/2023-04/assadissa.png' };
         var LIVE_DEFAULTS = [
-            { id: 'haram', name: 'الحرم المكي', icon: '🕋', url: 'https://www.youtube.com/watch?v=QnVCZfn2b-U', embed: 'https://www.youtube.com/embed/eC4LfEVxvKg?autoplay=1&mute=1', hls: 'https://win.holol.com/live/quran/playlist.m3u8', fallback: 'https://aloula.sba.sa/live/quran', sources: [ { t: 'hls', u: 'https://win.holol.com/live/quran/playlist.m3u8' }, { t: 'embed', u: 'https://www.youtube.com/embed/eC4LfEVxvKg?autoplay=1&mute=1' }, { t: 'embed', u: 'https://aloula.sba.sa/live/quran' } ] },
-            { id: 'nabawi', name: 'المسجد النبوي مباشر', icon: '🕌', url: 'https://www.youtube.com/watch?v=9IgAF7X58ko', embed: 'https://www.youtube.com/embed/Rs7St51oDDc?autoplay=1&mute=1', hls: 'https://win.holol.com/live/sunnah/playlist.m3u8', fallback: 'https://makkahlive.org/live/nabawi', sources: [ { t: 'hls', u: 'https://win.holol.com/live/sunnah/playlist.m3u8' }, { t: 'embed', u: 'https://www.youtube.com/embed/Rs7St51oDDc?autoplay=1&mute=1' }, { t: 'embed', u: 'https://makkahlive.org/live/nabawi' }, { t: 'embed', u: 'https://aloula.sba.sa/live/sunnah' } ] },
+            { id: 'haram', name: 'الحرم المكي', icon: '🕋', url: 'https://aloula.sba.sa/live/quran', embed: '', hls: 'https://cdn-globecast.akamaized.net/live/eds/saudi_quran/hls_roku/index.m3u8', fallback: '', sources: [ { t: 'hls', u: 'https://cdn-globecast.akamaized.net/live/eds/saudi_quran/hls_roku/index.m3u8' }, { t: 'embed', u: 'https://www.youtube.com/embed/dnzs2FgF-CM' }, { t: 'embed', u: 'https://aloula.sba.sa/live/quran' } ] },
+            { id: 'nabawi', name: 'المسجد النبوي مباشر', icon: '🕌', url: 'https://aloula.sba.sa/live/sunnah', embed: '', hls: 'https://cdn-globecast.akamaized.net/live/eds/saudi_sunnah/hls_roku/index.m3u8', fallback: '', sources: [ { t: 'hls', u: 'https://cdn-globecast.akamaized.net/live/eds/saudi_sunnah/hls_roku/index.m3u8' }, { t: 'embed', u: 'https://aloula.sba.sa/live/sunnah' } ] },
             { id: 'assadissa', name: 'السادسة (SNRT)', icon: '📺', url: 'https://snrtlive.ma/ar/assadissa', embed: 'https://snrt.player.easybroadcast.io/events/73_assadissa_7b7u5n1', hls: '', fallback: '', sources: [ { t: 'embed', u: 'https://snrt.player.easybroadcast.io/events/73_assadissa_7b7u5n1' }, { t: 'embed', u: 'https://snrtlive.ma/ar/assadissa' } ] },
             { id: 'aqsa', name: 'المسجد الأقصى مباشر', icon: '🕌', url: '', embed: '', hls: '', fallback: '', sources: [] },
             { id: 'hajj', name: 'بث الحج', icon: '📿', url: '', embed: '', hls: '', fallback: '', sources: [] }
@@ -12670,6 +12670,48 @@ function notifyPrayer(prayerKey, isTest, mode) {
             return defs;
         }
         function saveLiveChannels(list) { try { localStorage.setItem(LIVE_KEY, JSON.stringify(list)); } catch (e) {} }
+        /* ==== self-healing live sources: remotely updatable list, health escalation ==== */
+        var LIVE_REMOTE_URLS = ['live-sources.json', 'https://raw.githubusercontent.com/onepro182/YaMousahil/main/live-sources.json'];
+        var LIVE_REMOTE_TS_KEY = 'YaMousahil_live_remote_ts';
+        var LIVE_BUILTIN_IDS = ['haram', 'nabawi', 'assadissa', 'aqsa', 'hajj'];
+        function liveMergeRemote(remoteChannels) {
+            var cur = getLiveChannels();
+            var changed = false;
+            remoteChannels.forEach(function (rc) {
+                if (!rc || !rc.id || !Array.isArray(rc.sources)) return;
+                if (LIVE_BUILTIN_IDS.indexOf(rc.id) < 0) return;
+                var found = null;
+                cur.forEach(function (c) { if (c.id === rc.id) found = c; });
+                if (!found) return;
+                var srcs = rc.sources.filter(function (x) { return x && x.u; });
+                if (found.id === 'aqsa') srcs = [];
+                if (JSON.stringify(found.sources) !== JSON.stringify(srcs)) { found.sources = srcs; changed = true; }
+            });
+            cur.forEach(function (c) { if (c.id === 'aqsa' && c.sources.length) { c.sources = []; changed = true; } });
+            if (changed) saveLiveChannels(cur);
+            return changed;
+        }
+        function refreshLiveSources(force) {
+            try {
+                var last = +(localStorage.getItem(LIVE_REMOTE_TS_KEY) || 0);
+                if (!force && Date.now() - last < 15 * 60 * 1000) return Promise.resolve(false);
+            } catch (e) {}
+            var i = 0;
+            function tryNext() {
+                if (i >= LIVE_REMOTE_URLS.length) return Promise.resolve(false);
+                var u = LIVE_REMOTE_URLS[i++];
+                u += (u.indexOf('?') < 0 ? '?' : '&') + '_=' + Date.now();
+                return fetch(u, { cache: 'no-store' }).then(function (r) {
+                    if (!r.ok) throw new Error('http ' + r.status);
+                    return r.json();
+                }).then(function (j) {
+                    if (!j || !Array.isArray(j.channels)) throw new Error('bad shape');
+                    try { localStorage.setItem(LIVE_REMOTE_TS_KEY, String(Date.now())); } catch (e) {}
+                    return liveMergeRemote(j.channels);
+                }).catch(function () { return tryNext(); });
+            }
+            return tryNext();
+        }
         function classifyLiveUrl(u) {
             if (!u) return { url: '', embed: '', hls: '' };
             if (/\.m3u8(\?|$)/i.test(u)) return { url: u, embed: '', hls: u };
@@ -12794,7 +12836,7 @@ function notifyPrayer(prayerKey, isTest, mode) {
                 return;
             }
             liveHideNotice();
-            _liveSrc.list = sources; _liveSrc.idx = 0; _liveSrc.fatalN = 0;
+            _liveSrc.list = sources; _liveSrc.idx = 0; _liveSrc.fatalN = 0; _liveSrc.healed = false; _liveSrc.key = key;
             livePlayCurrent();
         }
         function livePlayCurrent() {
@@ -12840,6 +12882,24 @@ function notifyPrayer(prayerKey, isTest, mode) {
             } else { liveAllFailed(); }
         }
         function liveAllFailed() {
+            if (!_liveSrc.healed) {
+                _liveSrc.healed = true;
+                var m2 = document.getElementById('live-meta');
+                if (m2) m2.textContent = '⚠️ جاري البحث عن مصدر بديل…';
+                refreshLiveSources(true).then(function (changed) {
+                    if (changed) {
+                        renderLiveMenu();
+                        var key = _liveSrc.key;
+                        var item = document.querySelector('#live-cat-list .adhkar-cat-item[data-live="' + key + '"]');
+                        if (item) { selectLiveChannel(item); return; }
+                    }
+                    liveShowError();
+                });
+                return;
+            }
+            liveShowError();
+        }
+        function liveShowError() {
             liveClearWatchers(); stopLiveHls();
             var vid = document.getElementById('live-video'); if (vid) { try { vid.pause(); } catch (e) {} vid.style.display = 'none'; }
             var fr = document.getElementById('live-iframe'); if (fr) { fr.src = ''; fr.style.display = 'none'; }
@@ -13285,7 +13345,7 @@ const FM6OA_ALL_CITIES = {}; FM6OA_REGIONS.forEach(g => g.items.forEach(it => FM
         window.mushafGo=mushafGo; window.mushafPrev=mushafPrev; window.mushafNext=mushafNext; window.mushafInit=mushafInit;
 
 
-        document.getElementById('card-live').onclick = () => { if(typeof radioPlaying!=='undefined'&&radioPlaying)stopRadio(); if(typeof marocPlaying!=='undefined'&&marocPlaying)stopMarocPlayer(); renderLiveMenu(); showScreen(liveScreen); var first = document.querySelector('#live-cat-list .adhkar-cat-item[data-live=\"assadissa\"]') || document.querySelector('#live-cat-list .adhkar-cat-item[data-live=\"haram\"]') || document.querySelector('#live-cat-list .adhkar-cat-item'); var fr = document.getElementById('live-iframe'); if (fr) fr.src = ''; selectLiveChannel(first); };
+        document.getElementById('card-live').onclick = () => { if(typeof radioPlaying!=='undefined'&&radioPlaying)stopRadio(); if(typeof marocPlaying!=='undefined'&&marocPlaying)stopMarocPlayer(); refreshLiveSources(false).then(function (ch) { if (ch) renderLiveMenu(); }); renderLiveMenu(); showScreen(liveScreen); var first = document.querySelector('#live-cat-list .adhkar-cat-item[data-live=\"assadissa\"]') || document.querySelector('#live-cat-list .adhkar-cat-item[data-live=\"haram\"]') || document.querySelector('#live-cat-list .adhkar-cat-item'); var fr = document.getElementById('live-iframe'); if (fr) fr.src = ''; selectLiveChannel(first); };
         var _btnLiveAdd = document.getElementById('btn-live-add');
         if (_btnLiveAdd) {
             _btnLiveAdd.onclick = () => {
