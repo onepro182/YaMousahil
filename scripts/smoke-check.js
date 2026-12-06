@@ -27,7 +27,7 @@ const DYNAMIC = [
   /^surah-item-/, /^mushaf/, /^live-open-link$/, /^live-file-mode$/, /^card-mushaf$/,
   /^card-quran$/, /^card-pharmacy$/, /^btn-auto-asma$/,
   // created at runtime or legacy guarded (if(!el) return) ids
-  /^isl-toast$/, /^prayerTimeDisplay$/, /^qrc-bk-count$/, /^tajweed-pill-txt$/, /^tasbih-voice-btn$/, /^card-khadamat-link$/
+  /^isl-toast$/, /^prayerTimeDisplay$/, /^qrc-bk-count$/, /^tajweed-pill-txt$/, /^tasbih-voice-btn$/, /^card-khadamat-link$/, /^landing-actions$/, /^ios-dialog$/, /^qr-lightbox$/
 ];
 const missing = [...refs].filter(r => !defined.has(r) && !DYNAMIC.some(rx => rx.test(r)));
 if (missing.length) {
