@@ -12517,11 +12517,11 @@ function notifyPrayer(prayerKey, isTest, mode) {
             } catch (e3) { return false; }
         };
         // Service Worker (notifications/alertes en arrière-plan quand possible)
-        var APP_VERSION = '2.3.2';
+        var APP_VERSION = '2.3.5';
         (function registerYaSw(){
             try {
                 if (!('serviceWorker' in navigator)) return;
-                navigator.serviceWorker.register('sw.js').then(function(reg){
+                navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function(reg){ try { reg.update(); } catch (e0) {} 
                     window.__yaSwReg = reg;
                     reg.addEventListener('updatefound', function(){
                         var nw = reg.installing; if (!nw) return;
@@ -15249,6 +15249,73 @@ window.ymShowUpdateDialog = function (ver, apkUrl, forceApk) {
     });
     var bo = document.getElementById('btn-back-from-others');
     if (bo) bo.addEventListener('click', function () { stack = []; });
+})();
+</script>
+
+<script>
+/* ===== Auto-update: always load the newest build + update prompt on the main page ===== */
+(function () {
+    if (window.__ymUpdInit) return; window.__ymUpdInit = true;
+    var MY_VERSION = '2.3.5';
+    var bar = null;
+    function ensureBar() {
+        if (bar) return bar;
+        bar = document.createElement('div');
+        bar.id = 'ym-update-bar';
+        bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:76px;z-index:99999;display:none;direction:rtl;background:linear-gradient(160deg,#14432f,#0c2e22);border:1px solid #d4af37;border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.5);align-items:center;gap:10px;font-family:inherit;';
+        bar.innerHTML = '<div style="flex:1;color:#ffe9a8;font-weight:700;font-size:.9rem;line-height:1.5;">✨ يتوفر إصدار جديد <span id="ym-update-ver" style="opacity:.85;font-weight:400;"></span></div>' +
+            '<button type="button" id="ym-update-now" style="background:#d4af37;color:#10261a;border:none;border-radius:10px;padding:8px 14px;font-weight:800;font-size:.85rem;cursor:pointer;white-space:nowrap;">تحديث الآن</button>' +
+            '<button type="button" id="ym-update-later" style="background:transparent;color:#d4af37;border:1px solid rgba(212,175,55,.5);border-radius:10px;padding:8px 12px;font-weight:700;font-size:.85rem;cursor:pointer;white-space:nowrap;">لاحقاً</button>';
+        bar.style.display = 'none';
+        (document.body || document.documentElement).appendChild(bar);
+        bar.querySelector('#ym-update-now').addEventListener('click', function () {
+            try { window.__yaUpdating = true; } catch (e) {}
+            var t = bar.querySelector('#ym-update-now'); if (t) t.textContent = '… جارٍ التحديث';
+            try { if (window.ymApplyUpdate) { window.ymApplyUpdate(); return; } } catch (e) {}
+            try { location.reload(); } catch (e) {}
+        });
+        bar.querySelector('#ym-update-later').addEventListener('click', function () {
+            bar.style.display = 'none';
+            try { sessionStorage.setItem('ym-update-dismissed', MY_VERSION); } catch (e) {}
+        });
+        return bar;
+    }
+    function showUpdatePrompt(ver) {
+        try { if (sessionStorage.getItem('ym-update-dismissed') === MY_VERSION) return; } catch (e) {}
+        var b = ensureBar();
+        var v = b.querySelector('#ym-update-ver');
+        if (v && ver) v.textContent = '(' + ver + ')';
+        b.style.display = 'flex';
+    }
+    window.ymShowUpdatePrompt = showUpdatePrompt;
+    var openedAt = Date.now();
+    try {
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.addEventListener('controllerchange', function () {
+                if (window.__yaUpdating) return;
+                if (Date.now() - openedAt < 12000) {
+                    try { if (sessionStorage.getItem('ym-sw-reloaded') === '1') { showUpdatePrompt(); return; } sessionStorage.setItem('ym-sw-reloaded', '1'); } catch (e) {}
+                    location.reload();
+                } else {
+                    showUpdatePrompt();
+                }
+            });
+            navigator.serviceWorker.addEventListener('message', function (ev) {
+                if (ev.data && ev.data.type === 'YM_NEW_VERSION' && ev.data.version && ev.data.version !== MY_VERSION) showUpdatePrompt(ev.data.version);
+            });
+        }
+    } catch (e) {}
+    function checkServerVersion() {
+        try {
+            fetch('version.json?ts=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+                if (j && j.version && j.version !== MY_VERSION) showUpdatePrompt(j.version);
+            }).catch(function () {});
+            try { if (window.__yaSwReg) window.__yaSwReg.update(); } catch (e) {}
+        } catch (e) {}
+    }
+    setTimeout(checkServerVersion, 4000);
+    setInterval(checkServerVersion, 5 * 60 * 1000);
+    try { document.addEventListener('visibilitychange', function () { if (!document.hidden) checkServerVersion(); }); } catch (e) {}
 })();
 </script>
 </body>
