@@ -118,6 +118,80 @@ public class MainActivity extends Activity {
             }
         });
         web.loadUrl(HOME_URL);
+        checkForUpdate();
+    }
+
+
+    // ===== Native self-update check: fetch version.json from the live site, prompt if newer =====
+    private void checkForUpdate() {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    java.net.URL url = new java.net.URL(HOME_URL + "version.json?t=" + System.currentTimeMillis());
+                    java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
+                    conn.setConnectTimeout(8000);
+                    conn.setReadTimeout(8000);
+                    conn.setUseCaches(false);
+                    conn.setRequestProperty("Cache-Control", "no-cache");
+                    java.io.BufferedReader br = new java.io.BufferedReader(new java.io.InputStreamReader(conn.getInputStream(), "UTF-8"));
+                    StringBuilder sb = new StringBuilder();
+                    String line;
+                    while ((line = br.readLine()) != null) sb.append(line);
+                    br.close();
+                    String json = sb.toString();
+                    final String version = pickString(json, "version");
+                    final String apkUrl = pickString(json, "apkUrl");
+                    final long minBuild = pickLong(json, "apkMinBuild");
+                    boolean newer = minBuild > BuildConfig.VERSION_CODE || versionNewer(version, BuildConfig.VERSION_NAME);
+                    if (!newer) return;
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (isFinishing()) return;
+                            new android.app.AlertDialog.Builder(MainActivity.this)
+                                .setTitle("\u064A\u062A\u0648\u0641\u0631 \u062A\u062D\u062F\u064A\u062B \u062C\u062F\u064A\u062F")
+                                .setMessage("\u0627\u0644\u0625\u0635\u062F\u0627\u0631 " + version + " \u0645\u062A\u0627\u062D \u0627\u0644\u0622\u0646")
+                                .setPositiveButton("\u2B07 \u0627\u0644\u062A\u062D\u062F\u064A\u062B \u0627\u0644\u0622\u0646", new android.content.DialogInterface.OnClickListener() {
+                                    @Override
+                                    public void onClick(android.content.DialogInterface d, int which) {
+                                        String u = (apkUrl != null && apkUrl.length() > 0) ? apkUrl : HOME_URL;
+                                        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); } catch (Exception ignored) {}
+                                    }
+                                })
+                                .setNegativeButton("\u0644\u0627\u062D\u0642\u064B\u0627", null)
+                                .show();
+                        }
+                    });
+                } catch (Exception ignored) { }
+            }
+        }).start();
+    }
+
+    private static String pickString(String json, String key) {
+        try {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"" + key + "\"\\s*:\\s*\"([^\"]*)\"").matcher(json);
+            return m.find() ? m.group(1) : "";
+        } catch (Exception e) { return ""; }
+    }
+
+    private static long pickLong(String json, String key) {
+        try {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"" + key + "\"\\s*:\\s*(\\d+)").matcher(json);
+            return m.find() ? Long.parseLong(m.group(1)) : 0;
+        } catch (Exception e) { return 0; }
+    }
+
+    private static boolean versionNewer(String remote, String local) {
+        try {
+            String[] r = remote.split("\\."), l = local.split("\\.");
+            for (int i = 0; i < Math.max(r.length, l.length); i++) {
+                int rv = i < r.length ? Integer.parseInt(r[i].replaceAll("[^0-9]", "")) : 0;
+                int lv = i < l.length ? Integer.parseInt(l[i].replaceAll("[^0-9]", "")) : 0;
+                if (rv != lv) return rv > lv;
+            }
+        } catch (Exception ignored) { }
+        return false;
     }
 
     @Override
