@@ -12713,6 +12713,7 @@ function notifyPrayer(prayerKey, isTest, mode) {
             });
             if (!list.length) { box.innerHTML = '<p style="color:var(--text-dim);font-size:.85rem;text-align:center;">لا توجد قنوات — أضف قناة أعلاه.</p>'; }
         }
+        window.renderLiveAdmin = renderLiveAdmin;
         function editLiveChannel(idx) {
             var list = getLiveChannels();
             var ch = list[idx]; if (!ch) return;
