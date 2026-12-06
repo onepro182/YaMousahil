@@ -5694,7 +5694,7 @@
                                     <p class="about-desc" data-i18n="about_desc">اكتشف YaMousahil، التطبيق الذي يجمع بين روحانية القرآن الكريم وسهولة الوصول إلى الخدمات الإيمانية والصحية واليومية، في تجربة رقمية متكاملة صُممت لتكون قريبة منك أينما كنت.</p>
                                     <div class="contact-info"><p class="about-credit">مع تحياتي: <strong>مهندس/ جمال ـ ح ـ</strong></p><p class="about-dua">نسألكم الدعاء 🤲</p><a href="assets/YaMousahil-latest.apk" download="YaMousahil-latest.apk" target="_blank" style="display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:8px 14px;border-radius:12px;border:1px solid var(--gold);background:rgba(212,175,55,0.12);color:#ffee9e;font-family:var(--font);font-weight:700;font-size:.85rem;text-decoration:none;">📲 تحميل أحدث إصدار من التطبيق (APK)</a></div>
                                     <div class="setting-row setting-row--inline" style="margin-top:12px;"><div class="setting-title">تحديث التطبيق</div><div class="toggle-group"><button type="button" class="group-btn" id="btn-check-update">🔄 البحث عن تحديث</button></div></div>
-                                    <div id="update-status" style="font-size:.85rem;color:var(--text-dim);text-align:center;margin:6px 0;">الإصدار الحالي: <b id="app-version">2.1.0</b></div>
+                                    <div id="update-status" style="font-size:.85rem;color:var(--text-dim);text-align:center;margin:6px 0;">الإصدار الحالي: <b id="app-version">2.1.1</b></div>
                                     <div class="setting-row setting-row--inline"><div class="setting-title">سجل الأخطاء</div><div class="toggle-group"><button type="button" class="group-btn" id="btn-error-log">عرض (<span id="error-log-count">0</span>)</button><button type="button" class="group-btn" id="btn-error-clear">مسح</button></div></div>
                                     <pre id="error-log-view" style="display:none;max-height:160px;overflow:auto;font-size:.7rem;background:rgba(0,0,0,.3);padding:8px;border-radius:8px;direction:ltr;text-align:left;"></pre>
                                     <div class="about-actions">
@@ -12479,7 +12479,7 @@ function notifyPrayer(prayerKey, isTest, mode) {
             } catch (e3) { return false; }
         };
         // Service Worker (notifications/alertes en arrière-plan quand possible)
-        var APP_VERSION = '2.1.0';
+        var APP_VERSION = '2.1.1';
         (function registerYaSw(){
             try {
                 if (!('serviceWorker' in navigator)) return;
@@ -12650,7 +12650,7 @@ function notifyPrayer(prayerKey, isTest, mode) {
             { id: 'haram', name: 'الحرم المكي', icon: '🕋', url: 'https://www.youtube.com/watch?v=QnVCZfn2b-U', embed: 'https://www.youtube.com/embed/eC4LfEVxvKg?autoplay=1&mute=1', hls: 'https://win.holol.com/live/quran/playlist.m3u8', fallback: 'https://aloula.sba.sa/live/quran', sources: [ { t: 'hls', u: 'https://win.holol.com/live/quran/playlist.m3u8' }, { t: 'embed', u: 'https://www.youtube.com/embed/eC4LfEVxvKg?autoplay=1&mute=1' }, { t: 'embed', u: 'https://aloula.sba.sa/live/quran' } ] },
             { id: 'nabawi', name: 'المسجد النبوي مباشر', icon: '🕌', url: 'https://www.youtube.com/watch?v=9IgAF7X58ko', embed: 'https://www.youtube.com/embed/Rs7St51oDDc?autoplay=1&mute=1', hls: 'https://win.holol.com/live/sunnah/playlist.m3u8', fallback: 'https://makkahlive.org/live/nabawi', sources: [ { t: 'hls', u: 'https://win.holol.com/live/sunnah/playlist.m3u8' }, { t: 'embed', u: 'https://www.youtube.com/embed/Rs7St51oDDc?autoplay=1&mute=1' }, { t: 'embed', u: 'https://makkahlive.org/live/nabawi' }, { t: 'embed', u: 'https://aloula.sba.sa/live/sunnah' } ] },
             { id: 'assadissa', name: 'السادسة (SNRT)', icon: '📺', url: 'https://snrtlive.ma/ar/assadissa', embed: 'https://snrt.player.easybroadcast.io/events/73_assadissa_7b7u5n1', hls: '', fallback: '', sources: [ { t: 'embed', u: 'https://snrt.player.easybroadcast.io/events/73_assadissa_7b7u5n1' }, { t: 'embed', u: 'https://snrtlive.ma/ar/assadissa' } ] },
-            { id: 'aqsa', name: 'المسجد الأقصى مباشر', icon: '🕌', url: 'https://makkahlive.org/live/aqsa', embed: 'https://makkahlive.org/live/aqsa', hls: '', fallback: '', sources: [ { t: 'embed', u: 'https://makkahlive.org/live/aqsa' } ] },
+            { id: 'aqsa', name: 'المسجد الأقصى مباشر', icon: '🕌', url: '', embed: '', hls: '', fallback: '', sources: [] },
             { id: 'hajj', name: 'بث الحج', icon: '📿', url: '', embed: '', hls: '', fallback: '', sources: [] }
         ];
         function isHajjSeason() { try { var p = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { month: 'numeric', day: 'numeric' }).formatToParts(new Date()); var m = 0, d = 0; p.forEach(function (x) { if (x.type === 'month') m = parseInt(x.value, 10); if (x.type === 'day') d = parseInt(x.value, 10); }); return m === 12 && d >= 8 && d <= 13; } catch (e) { return false; } }
@@ -12664,7 +12664,7 @@ function notifyPrayer(prayerKey, isTest, mode) {
         }
         var LIVE_KEY = 'YaMousahil_live_channels_v1';
         function getLiveChannels() {
-            try { var s = localStorage.getItem(LIVE_KEY); if (s) { var a = JSON.parse(s); if (Array.isArray(a) && a.length) { a.forEach(c => { if (c.embed && /youtube\.com\/embed\//.test(c.embed)) { var mm = c.embed.match(/embed\/([A-Za-z0-9_-]{11})/); if (mm) c.embed = 'https://www.youtube.com/embed/' + mm[1] + '?rel=0'; } c.sources = liveNormalizeSources(c); }); return a; } } } catch (e) {}
+            try { var s = localStorage.getItem(LIVE_KEY); if (s) { var a = JSON.parse(s); if (Array.isArray(a) && a.length) { a.forEach(c => { if (c.embed && /youtube\.com\/embed\//.test(c.embed)) { var mm = c.embed.match(/embed\/([A-Za-z0-9_-]{11})/); if (mm) c.embed = 'https://www.youtube.com/embed/' + mm[1] + '?rel=0'; } c.sources = liveNormalizeSources(c); if (c.id === 'aqsa') { c.url=''; c.embed=''; c.hls=''; c.fallback=''; c.sources=[]; } }); return a; } } } catch (e) {}
             var defs = JSON.parse(JSON.stringify(LIVE_DEFAULTS));
             defs.forEach(function (c) { c.sources = liveNormalizeSources(c); });
             return defs;
