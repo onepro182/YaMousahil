@@ -14917,10 +14917,16 @@ body.live-fs #live-screen #live-video{width:100%!important;height:100%!important
     setInterval(scan, 700);
     window.addEventListener('popstate', function(){
         if (document.body.classList.contains('live-fs')) { document.body.classList.remove('live-fs'); return; }
-        if (current && current !== home && vis(current)) {
-            var b = current.querySelector('.back-btn');
+        var cur = null;
+        try {
+            var list = document.querySelectorAll('[id$="-screen"]');
+            for (var i = 0; i < list.length; i++) { if (vis(list[i])) { cur = list[i]; break; } }
+        } catch(e) {}
+        if (!cur && current && vis(current)) cur = current;
+        if (cur && cur !== home) {
+            var b = cur.querySelector('.back-btn');
             if (b) { b.click(); return; }
-            current.style.display = 'none';
+            cur.style.display = 'none';
             if (home) home.style.display = 'flex';
         }
     });
@@ -15092,6 +15098,7 @@ window.ymShowUpdateDialog = function (ver, apkUrl, forceApk) {
         if (!scr) return;
         if (home) home.style.display = 'none';
         scr.style.display = 'flex';
+        try { history.pushState({ ymScreen: 'others-screen' }, ''); } catch (e) {}
         try { window.scrollTo(0, 0); } catch (e) {}
     };
     var bb = document.getElementById('btn-back-from-others');
