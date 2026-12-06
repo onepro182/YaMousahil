@@ -12517,7 +12517,7 @@ function notifyPrayer(prayerKey, isTest, mode) {
             } catch (e3) { return false; }
         };
         // Service Worker (notifications/alertes en arrière-plan quand possible)
-        var APP_VERSION = '2.3.5';
+        var APP_VERSION = '2.3.6';
         (function registerYaSw(){
             try {
                 if (!('serviceWorker' in navigator)) return;
@@ -15028,18 +15028,20 @@ body.landing-mode #landing-actions{display:flex;}
         if (document.getElementById('landing-actions')) return;
         var grid = document.getElementById('home-islamiyat-grid');
         if (!grid) return;
+        var YM_AND = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" style="vertical-align:-4px;margin-left:8px;" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18a.38.38 0 0 0-.66-.38l-1.86 3.22a11.66 11.66 0 0 0-9.84 0L5.22 5.92a.38.38 0 0 0-.66.38L6.4 9.48A10.81 10.81 0 0 0 1 18h22a10.81 10.81 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 1.25-1.25A1.25 1.25 0 0 1 7 15.25zm10 0a1.25 1.25 0 1 1 1.25-1.25A1.25 1.25 0 0 1 17 15.25z"/></svg>' + '';
+        var YM_IOS = '<svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" style="vertical-align:-4px;margin-left:8px;" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.03 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.702z"/></svg>' + '';
         var box = document.createElement('div');
         box.id = 'landing-actions';
         box.innerHTML = '<div class="landing-sep">يا مُسهِّل — YaMousahil</div>'
-            + '<div class="landing-row"><a class="landing-btn" href="https://github.com/onepro182/YaMousahil/releases/latest/download/app-release.apk" target="_blank" rel="noopener">🤖 تحميل البرنامج لأندرويد (APK)</a>'
+            + '<div class="landing-row"><a class="landing-btn" href="https://github.com/onepro182/YaMousahil/releases/latest/download/app-release.apk" target="_blank" rel="noopener">' + YM_AND + 'تحميل البرنامج لأندرويد (APK)</a>'
             + '<button type="button" class="landing-qr" data-qr="assets/qr-android.png" data-cap="🤖 أندرويد — امسح للتحميل" aria-label="تكبير QR أندرويد"><img src="assets/qr-android.png" alt="QR أندرويد"></button></div>'
-            + '<div class="landing-row"><button type="button" class="landing-btn" id="landing-ios">🍎 تحميل لآيفون (تثبيت من المتصفح)</button>'
+            + '<div class="landing-row"><button type="button" class="landing-btn" id="landing-ios">' + YM_IOS + 'تحميل لآيفون (تثبيت من المتصفح)</button>'
             + '<button type="button" class="landing-qr" data-qr="assets/qr-iphone.png" data-cap="🍎 آيفون — امسح وثبّت" aria-label="تكبير QR آيفون"><img src="assets/qr-iphone.png" alt="QR آيفون"></button></div>'
             + '<div class="landing-row"><button type="button" class="landing-btn alt" id="landing-web">🌐 استعمال المنصة عبر المتصفح</button></div>'
             + '<div class="landing-sep">خدمات — Khadamat</div>'
-            + '<div class="landing-row"><a class="landing-btn" href="https://github.com/onepro182/Khadamat/releases/latest/download/app-release.apk" target="_blank" rel="noopener">🤖 خدمات — تحميل لأندرويد (APK)</a>'
+            + '<div class="landing-row"><a class="landing-btn" href="https://github.com/onepro182/Khadamat/releases/latest/download/app-release.apk" target="_blank" rel="noopener">' + YM_AND + 'خدمات — تحميل لأندرويد (APK)</a>'
             + '<button type="button" class="landing-qr" data-qr="assets/qr-kh-android.png" data-cap="🤖 خدمات أندرويد — امسح للتحميل" aria-label="تكبير QR خدمات أندرويد"><img src="assets/qr-kh-android.png" alt="QR خدمات أندرويد"></button></div>'
-            + '<div class="landing-row"><a class="landing-btn" href="https://khadamate.pages.dev/" target="_blank" rel="noopener">🍎 خدمات — آيفون (تثبيت من المتصفح)</a>'
+            + '<div class="landing-row"><a class="landing-btn" href="https://khadamate.pages.dev/" target="_blank" rel="noopener">' + YM_IOS + 'خدمات — آيفون (تثبيت من المتصفح)</a>'
             + '<button type="button" class="landing-qr" data-qr="assets/qr-kh-iphone.png" data-cap="🍎 خدمات آيفون — امسح وثبّت" aria-label="تكبير QR خدمات آيفون"><img src="assets/qr-kh-iphone.png" alt="QR خدمات آيفون"></button></div>'
             + '<div class="landing-row"><a class="landing-btn alt" href="https://khadamate.pages.dev/" target="_blank" rel="noopener">🌐 خدمات — الاستعمال عبر المتصفح</a></div>'
 ;
@@ -15256,7 +15258,7 @@ window.ymShowUpdateDialog = function (ver, apkUrl, forceApk) {
 /* ===== Auto-update: always load the newest build + update prompt on the main page ===== */
 (function () {
     if (window.__ymUpdInit) return; window.__ymUpdInit = true;
-    var MY_VERSION = '2.3.5';
+    var MY_VERSION = '2.3.6';
     var bar = null;
     function ensureBar() {
         if (bar) return bar;
