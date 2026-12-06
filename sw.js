@@ -1,5 +1,5 @@
 // YaMousahil Service Worker - offline cache + in-app updates
-const VERSION = '2.2.1';
+const VERSION = '2.2.2';
 const CACHE = 'yamousahil-' + VERSION;
 const SHELL = [
   './',
