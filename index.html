@@ -14878,13 +14878,13 @@ window.addEventListener('DOMContentLoaded', function () {
 #live-video-wrap{aspect-ratio:16/9;}
 #live-video-wrap video{display:block;}
 body.live-fs{overflow:hidden!important;}
-body.live-fs #live-screen .live-player-area{position:fixed!important;left:0!important;top:0!important;right:0!important;bottom:0!important;z-index:99999!important;background:#000!important;border:none!important;border-radius:0!important;padding:0!important;margin:0!important;display:flex!important;flex-direction:column!important;}
+body.live-fs #live-screen .live-player-area{position:fixed!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:100%!important;height:100%!important;height:100dvh!important;min-height:0!important;max-height:none!important;z-index:99999!important;background:#000!important;border:none!important;border-radius:0!important;padding:0!important;margin:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;}
 body.live-fs #live-screen .live-player-area .live-player-head,
 body.live-fs #live-screen .live-player-area .live-countdown,
 body.live-fs #live-screen .live-player-area .live-player-meta{display:none!important;}
-body.live-fs #live-screen #live-iframe{width:100%!important;height:100%!important;flex:1!important;}
+body.live-fs #live-screen #live-iframe{width:100%!important;height:100%!important;flex:1!important;transform-origin:center center!important;}
 body.live-fs #live-screen #live-video-wrap{width:100%!important;height:100%!important;flex:1!important;aspect-ratio:auto!important;}
-body.live-fs #live-screen #live-video{width:100%!important;height:100%!important;object-fit:contain!important;}
+body.live-fs #live-screen #live-video{width:100%!important;height:100%!important;object-fit:cover!important;}
 </style>
 <script>
 (function(){
@@ -14896,7 +14896,17 @@ body.live-fs #live-screen #live-video{width:100%!important;height:100%!important
             var vid = document.getElementById('live-video');
             if (wrap && vid) { wrap.style.display = (vid.style.display === 'none') ? 'none' : 'block'; }
             var land = window.innerWidth > window.innerHeight;
-            document.body.classList.toggle('live-fs', !!(land && isActive()));
+            var fs = !!(land && isActive());
+            document.body.classList.toggle('live-fs', fs);
+            var fr2 = document.getElementById('live-iframe');
+            if (fr2) {
+                if (fs) {
+                    var s = window.innerWidth / Math.max(1, window.innerHeight);
+                    var t = 16 / 9;
+                    var k = s > t ? s / t : t / s;
+                    fr2.style.transform = 'scale(' + k.toFixed(3) + ')';
+                } else { fr2.style.transform = ''; }
+            }
         } catch(e){}
     }
     window.addEventListener('resize', checkFs);
