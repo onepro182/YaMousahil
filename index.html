@@ -6330,6 +6330,7 @@
             if (settings.clockFormat === 12) { const ampm = h >= 12 ? ' PM' : ' AM'; h = h % 12 || 12; return `${pad(h)}:${pad(m)}${ampm}`; }
             return `${pad(h)}:${pad(m)}`;
         }
+        window.computePrayerTimes = computePrayerTimes; window.formatTime = formatTime;
 
         function renderUI() {
             const homePrayerContainer = document.getElementById('home-prayer-times'); homePrayerContainer.innerHTML = '';
