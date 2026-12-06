@@ -12511,12 +12511,14 @@ function notifyPrayer(prayerKey, isTest, mode) {
             var st = document.getElementById('update-status');
             fetch('version.json?ts=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(j){
                 if (j && typeof window.__APK_BUILD__ === 'number' && j.apkMinBuild && j.apkMinBuild > window.__APK_BUILD__) {
+                    if (!manual) { try { if (window.ymShowUpdateDialog) window.ymShowUpdateDialog(j.version, j.apkUrl); } catch (e) {} }
                     if (st) st.innerHTML = 'تتوفر نسخة أحدث من التطبيق (' + (j.version||'') + ') — ثبّت آخر إصدار';
                     var b0 = document.getElementById('btn-check-update');
                     if (b0) { b0.textContent = '⬇ تحميل آخر إصدار'; b0.onclick = function(){ window.open(j.apkUrl || 'https://github.com/onepro182/YaMousahil/releases/latest', '_blank'); }; }
                     return;
                 }
                 if (j && j.version && j.version !== APP_VERSION) {
+                    if (!manual) { try { if (window.ymShowUpdateDialog) window.ymShowUpdateDialog(j.version, j.apkUrl); } catch (e) {} }
                     if (st) st.innerHTML = 'يتوفر إصدار جديد (' + j.version + ')';
                     var b = document.getElementById('btn-check-update');
                     if (b) { b.textContent = '⬇ تثبيت التحديث'; b.onclick = ymApplyUpdate; }
@@ -14956,6 +14958,35 @@ body.landing-mode #landing-actions{display:flex;}
     apply();
     setInterval(function(){ ensureBlock(); apply(); }, 500);
 })();
+</script>
+<div id="update-dialog" style="display:none;position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.65);align-items:center;justify-content:center;padding:16px;">
+<div style="background:#12312a;border:1px solid var(--gold);border-radius:16px;padding:22px 20px;max-width:330px;width:100%;text-align:center;color:#efe9dc;font-family:var(--font);line-height:2;">
+<div style="font-size:1.7rem;">🔄</div>
+<div style="font-size:1.05rem;font-weight:700;color:var(--gold-light);">يتوفر تحديث جديد</div>
+<div id="update-dialog-ver" style="font-size:.85rem;color:var(--text-dim);margin-bottom:10px;"></div>
+<div style="display:flex;gap:10px;justify-content:center;">
+<button type="button" id="btn-update-now" style="padding:9px 20px;border-radius:20px;border:1px solid var(--gold);background:rgba(212,175,55,.25);color:#ffe9a8;font-family:var(--font);font-weight:700;cursor:pointer;">⬇ التحديث الآن</button>
+<button type="button" id="btn-update-later" style="padding:9px 20px;border-radius:20px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#efe9dc;font-family:var(--font);cursor:pointer;">لاحقًا</button>
+</div>
+</div>
+</div>
+<script>
+window.ymShowUpdateDialog = function (ver, apkUrl) {
+    try {
+        if (typeof window.__APK_BUILD__ === 'number') { /* APK: still prompt; update applies via web reload */ }
+        var d = document.getElementById('update-dialog');
+        if (!d) return;
+        document.getElementById('update-dialog-ver').textContent = 'الإصدار ' + ver + ' متاح الآن';
+        d.style.display = 'flex';
+        var nb = document.getElementById('btn-update-now');
+        nb.onclick = function () {
+            d.style.display = 'none';
+            if (apkUrl && false) { window.open(apkUrl, '_blank'); return; }
+            if (window.ymApplyUpdate) window.ymApplyUpdate(); else location.reload();
+        };
+        document.getElementById('btn-update-later').onclick = function () { d.style.display = 'none'; };
+    } catch (e) {}
+};
 </script>
 </body>
 </html>
