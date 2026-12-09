@@ -110,6 +110,20 @@ public class AdhanBridge {
         }
     }
 
+    /** Telecharge et installe la mise a jour depuis l'application (aucun telechargement manuel). */
+    @JavascriptInterface
+    public void startUpdate(final String url) {
+        try {
+            activity.runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Updater.start(activity, url);
+                }
+            });
+        } catch (Throwable t) {
+        }
+    }
+
     /** Ouvre un lien dans le navigateur du telephone (telechargement de l'APK, liens externes). */
     @JavascriptInterface
     public boolean openUrl(String url) {

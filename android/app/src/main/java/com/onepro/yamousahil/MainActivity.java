@@ -182,7 +182,7 @@ public class MainActivity extends Activity {
                                     @Override
                                     public void onClick(android.content.DialogInterface d, int which) {
                                         String u = (apkUrl != null && apkUrl.length() > 0) ? apkUrl : HOME_URL;
-                                        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); } catch (Exception ignored) {}
+                                        Updater.start(MainActivity.this, u);
                                     }
                                 })
                                 .setNegativeButton("\u0644\u0627\u062D\u0642\u064B\u0627", null)
@@ -218,6 +218,16 @@ public class MainActivity extends Activity {
             }
         } catch (Exception ignored) { }
         return false;
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // si l'utilisateur vient d'accorder "installer des applis inconnues", on reprend le telechargement
+        try {
+            Updater.onResume(this);
+        } catch (Throwable ignored) {
+        }
     }
 
     @Override
