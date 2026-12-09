@@ -5726,7 +5726,7 @@ body.is-mobile [id$="-screen"]:not(#home-screen) > header .back-btn{display:none
                                     <p class="about-desc" data-i18n="about_desc">اكتشف YaMousahil، التطبيق الذي يجمع روحانية القرآن الكريم والعبادة والأدوات الإيمانية، في تجربة رقمية متكاملة صُممت لتكون قريبة منك أينما كنت.</p>
                                     <div class="contact-info"><p class="about-credit">مع تحياتي: <strong>مهندس/ جمال ـ ح ـ</strong></p><p class="about-dua">نسألكم الدعاء 🤲</p><a id="btn-apk-download" href="https://github.com/onepro182/YaMousahil/releases/latest/download/app-release.apk" target="_blank" style="display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:8px 14px;border-radius:12px;border:1px solid var(--gold);background:rgba(212,175,55,0.12);color:#ffee9e;font-family:var(--font);font-weight:700;font-size:.85rem;text-decoration:none;">📲 تحميل أحدث إصدار من التطبيق (APK)</a></div>
                                     <div class="setting-row setting-row--inline" style="margin-top:12px;"><div class="setting-title">تحديث التطبيق</div><div class="toggle-group"><button type="button" class="group-btn" id="btn-check-update">🔄 البحث عن تحديث</button></div></div>
-                                    <div id="update-status" style="font-size:.85rem;color:var(--text-dim);text-align:center;margin:6px 0;">الإصدار الحالي: <b id="app-version">2.3.0</b></div>
+                                    <div id="update-status" style="font-size:.85rem;color:var(--text-dim);text-align:center;margin:6px 0;">الإصدار الحالي: <b id="app-version">2.4.0</b></div>
                                     <div class="setting-row setting-row--inline"><div class="setting-title">ادعمنا</div><div class="toggle-group"><button type="button" class="group-btn" id="btn-support-us">❤️ ادعمنا</button></div></div>
                                     <div class="setting-row setting-row--inline"><div class="setting-title">سجل الأخطاء</div><div class="toggle-group"><button type="button" class="group-btn" id="btn-error-log">عرض (<span id="error-log-count">0</span>)</button><button type="button" class="group-btn" id="btn-error-clear">مسح</button></div></div>
                                     <pre id="error-log-view" style="display:none;max-height:160px;overflow:auto;font-size:.7rem;background:rgba(0,0,0,.3);padding:8px;border-radius:8px;direction:ltr;text-align:left;"></pre>
@@ -6245,6 +6245,16 @@ body.is-mobile [id$="-screen"]:not(#home-screen) > header .back-btn{display:none
                     });
                 };
                 addSet(prayerTimesToday, 'today'); addSet(prayerTimesTomorrow, 'tomorrow');
+                // Couverture native (APK) : programmer aussi les jours suivants, pour que les
+                // alarmes continuent meme si l'application n'est pas rouverte pendant deux semaines.
+                // Sans bridge (site web), cette boucle n'est jamais atteinte.
+                try {
+                    var _base = locationDate();
+                    for (var _d = 2; _d <= 14; _d++) {
+                        var _day = new Date(_base.getTime()); _day.setDate(_day.getDate() + _d);
+                        addSet(computePrayerTimes(_day), 'd' + _d);
+                    }
+                } catch (e2) {}
                 var payload = JSON.stringify({ version: 1, items: items, adhanEnabled: !!settings.adhanEnabled, reminderEnabled: !!settings.reminderEnabled, reminderMinutes: reminderMin });
                 bridge.sync(payload);
             } catch (e) { console.warn('scheduleBackgroundPrayers:', e); }
@@ -12517,7 +12527,7 @@ function notifyPrayer(prayerKey, isTest, mode) {
             } catch (e3) { return false; }
         };
         // Service Worker (notifications/alertes en arrière-plan quand possible)
-        var APP_VERSION = '2.3.6';
+        var APP_VERSION = '2.4.0';
         (function registerYaSw(){
             try {
                 if (!('serviceWorker' in navigator)) return;

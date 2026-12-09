@@ -23,6 +23,8 @@ jobs:
           cp index.html sw.js version.json manifest.webmanifest android/app/src/main/assets/www/
           cp -r assets android/app/src/main/assets/www/
           cp assets/icons/icon-512.png android/app/src/main/res/drawable/icon.png
+          mkdir -p android/app/src/main/res/raw
+          cp assets/audio/adhan-azan1.mp3 android/app/src/main/res/raw/adhan.mp3
       - name: Install Gradle
         run: |
           curl -sSL -o gradle.zip https://services.gradle.org/distributions/gradle-8.7-bin.zip

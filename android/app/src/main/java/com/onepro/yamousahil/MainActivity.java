@@ -53,8 +53,28 @@ public class MainActivity extends Activity {
         web.getSettings().setGeolocationEnabled(true);
         web.getSettings().setLoadWithOverviewMode(true);
         web.getSettings().setUseWideViewPort(true);
+        // Pont natif : la page appelle window.AndroidAdhan pour programmer les alarmes de priere.
+        try {
+            NotificationHelper.ensureChannels(this);
+        } catch (Throwable ignored) {
+        }
+        try {
+            web.addJavascriptInterface(new AdhanBridge(this, web), "AndroidAdhan");
+        } catch (Throwable ignored) {
+        }
+        java.util.ArrayList<String> wanted = new java.util.ArrayList<>();
         if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, 1);
+            wanted.add(Manifest.permission.ACCESS_FINE_LOCATION);
+            wanted.add(Manifest.permission.ACCESS_COARSE_LOCATION);
+        }
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            wanted.add(Manifest.permission.POST_NOTIFICATIONS);
+        }
+        if (!wanted.isEmpty()) {
+            try {
+                requestPermissions(wanted.toArray(new String[0]), 1);
+            } catch (Throwable ignored) {
+            }
         }
         web.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -101,6 +121,12 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 view.evaluateJavascript("try{window.__APK_BUILD__=" + BuildConfig.VERSION_CODE + ";}catch(e){}", null);
+                // Les alarmes peuvent avoir ete perdues (force-stop, redemarrage) : on les rearme.
+                try {
+                    NotificationHelper.ensureChannels(MainActivity.this);
+                    PrayerAlarmScheduler.rescheduleFromStore(MainActivity.this);
+                } catch (Throwable ignored) {
+                }
             }
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -192,6 +218,18 @@ public class MainActivity extends Activity {
             }
         } catch (Exception ignored) { }
         return false;
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        try {
+            NotificationHelper.ensureChannels(this);
+            if (web != null) {
+                web.evaluateJavascript("try{if(typeof scheduleBackgroundPrayers==='function')scheduleBackgroundPrayers();}catch(e){}", null);
+            }
+        } catch (Throwable ignored) {
+        }
     }
 
     @Override
