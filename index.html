@@ -5726,7 +5726,7 @@ body.is-mobile [id$="-screen"]:not(#home-screen) > header .back-btn{display:none
                                     <p class="about-desc" data-i18n="about_desc">اكتشف YaMousahil، التطبيق الذي يجمع روحانية القرآن الكريم والعبادة والأدوات الإيمانية، في تجربة رقمية متكاملة صُممت لتكون قريبة منك أينما كنت.</p>
                                     <div class="contact-info"><p class="about-credit">مع تحياتي: <strong>مهندس/ جمال ـ ح ـ</strong></p><p class="about-dua">نسألكم الدعاء 🤲</p><a id="btn-apk-download" href="https://github.com/onepro182/YaMousahil/releases/latest/download/app-release.apk" target="_blank" style="display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:8px 14px;border-radius:12px;border:1px solid var(--gold);background:rgba(212,175,55,0.12);color:#ffee9e;font-family:var(--font);font-weight:700;font-size:.85rem;text-decoration:none;">📲 تحميل أحدث إصدار من التطبيق (APK)</a></div>
                                     <div class="setting-row setting-row--inline" style="margin-top:12px;"><div class="setting-title">تحديث التطبيق</div><div class="toggle-group"><button type="button" class="group-btn" id="btn-check-update">🔄 البحث عن تحديث</button></div></div>
-                                    <div id="update-status" style="font-size:.85rem;color:var(--text-dim);text-align:center;margin:6px 0;">الإصدار الحالي: <b id="app-version">2.4.0</b></div>
+                                    <div id="update-status" style="font-size:.85rem;color:var(--text-dim);text-align:center;margin:6px 0;">الإصدار الحالي: <b id="app-version">2.4.1</b></div>
                                     <div class="setting-row setting-row--inline"><div class="setting-title">ادعمنا</div><div class="toggle-group"><button type="button" class="group-btn" id="btn-support-us">❤️ ادعمنا</button></div></div>
                                     <div class="setting-row setting-row--inline"><div class="setting-title">سجل الأخطاء</div><div class="toggle-group"><button type="button" class="group-btn" id="btn-error-log">عرض (<span id="error-log-count">0</span>)</button><button type="button" class="group-btn" id="btn-error-clear">مسح</button></div></div>
                                     <pre id="error-log-view" style="display:none;max-height:160px;overflow:auto;font-size:.7rem;background:rgba(0,0,0,.3);padding:8px;border-radius:8px;direction:ltr;text-align:left;"></pre>
@@ -6369,8 +6369,16 @@ body.is-mobile [id$="-screen"]:not(#home-screen) > header .back-btn{display:none
         }
         function formatTime(date, cityId=settings.cityId) {
             if (!date) return '--:--';
-            const parts = new Intl.DateTimeFormat('en-US', { timeZone:locationTimeZone(cityId),hour:'2-digit',minute:'2-digit',hourCycle:'h23' }).formatToParts(date);
-            let h = Number(parts.find(p => p.type === 'hour').value); const m = Number(parts.find(p => p.type === 'minute').value);
+            let h, m;
+            if (locationTimeZone(cityId) === 'Africa/Casablanca') {
+                // Regle officielle marocaine calculee par l'app : la base tz du telephone n'entre plus en jeu.
+                const off = moroccoOffsetMinutes(date);
+                const shifted = new Date(date.getTime() + off * 60000);
+                h = shifted.getUTCHours(); m = shifted.getUTCMinutes();
+            } else {
+                const parts = new Intl.DateTimeFormat('en-US', { timeZone:locationTimeZone(cityId),hour:'2-digit',minute:'2-digit',hourCycle:'h23' }).formatToParts(date);
+                h = Number(parts.find(p => p.type === 'hour').value); m = Number(parts.find(p => p.type === 'minute').value);
+            }
             if (settings.clockFormat === 12) { const ampm = h >= 12 ? ' PM' : ' AM'; h = h % 12 || 12; return `${pad(h)}:${pad(m)}${ampm}`; }
             return `${pad(h)}:${pad(m)}`;
         }
@@ -12527,7 +12535,7 @@ function notifyPrayer(prayerKey, isTest, mode) {
             } catch (e3) { return false; }
         };
         // Service Worker (notifications/alertes en arrière-plan quand possible)
-        var APP_VERSION = '2.4.0';
+        var APP_VERSION = '2.4.1';
         (function registerYaSw(){
             try {
                 if (!('serviceWorker' in navigator)) return;
@@ -12554,6 +12562,54 @@ function notifyPrayer(prayerKey, isTest, mode) {
             if (reg && reg.waiting) { reg.waiting.postMessage('SKIP_WAITING'); setTimeout(function(){ location.reload(); }, 2500); }
             else { location.reload(); }
         }
+        var YM_APK_URL = 'https://github.com/onepro182/YaMousahil/releases/latest/download/app-release.apk';
+        function ymVersionNewer(remote, local) {
+            try {
+                var r = String(remote || '').split('.'), l = String(local || '').split('.');
+                for (var i = 0; i < Math.max(r.length, l.length); i++) {
+                    var rv = parseInt(String(r[i] || '0').replace(/[^0-9]/g, ''), 10) || 0;
+                    var lv = parseInt(String(l[i] || '0').replace(/[^0-9]/g, ''), 10) || 0;
+                    if (rv !== lv) return rv > lv;
+                }
+            } catch (e) {}
+            return false;
+        }
+        function ymInstalledVersion() {
+            try { if (window.AndroidAdhan && typeof window.AndroidAdhan.appVersion === 'function') { var v = window.AndroidAdhan.appVersion(); if (v) return v; } } catch (e) {}
+            return APP_VERSION;
+        }
+        function ymOpenUrl(url) {
+            var u = String(url || YM_APK_URL);
+            try { if (window.AndroidAdhan && typeof window.AndroidAdhan.openUrl === 'function') { if (window.AndroidAdhan.openUrl(u)) return true; } } catch (e) {}
+            try { var w = window.open(u, '_blank'); if (w) return true; } catch (e) {}
+            try { location.href = u; return true; } catch (e2) {}
+            return false;
+        }
+        window.ymOpenUrl = ymOpenUrl; window.ymInstalledVersion = ymInstalledVersion; window.ymVersionNewer = ymVersionNewer;
+        // Dans l'APK, window.open ne fait rien : on le redirige vers le pont natif.
+        try {
+            if (window.AndroidAdhan && typeof window.AndroidAdhan.openUrl === 'function') {
+                var _ymNativeOpen = window.AndroidAdhan.openUrl;
+                window.open = function (u) {
+                    if (u) { try { _ymNativeOpen.call(window.AndroidAdhan, String(u)); } catch (e) {} return window; }
+                    return null;
+                };
+            }
+        } catch (e) {}
+        // Dans l'APK, window.open et target="_blank" ne fonctionnent pas : on passe par le pont natif.
+        try {
+            document.addEventListener('click', function (ev) {
+                try {
+                    var a = ev.target && ev.target.closest ? ev.target.closest('a[target="_blank"]') : null;
+                    if (!a) return;
+                    var href = a.getAttribute('href') || '';
+                    if (!/^https?:\/\//i.test(href)) return;
+                    if (!(window.AndroidAdhan && typeof window.AndroidAdhan.openUrl === 'function')) return;
+                    ev.preventDefault();
+                    window.AndroidAdhan.openUrl(href);
+                } catch (e) {}
+            }, true);
+        } catch (e) {}
         function ymCheckUpdate(manual){
             var st = document.getElementById('update-status');
             fetch('version.json?ts=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(j){
@@ -12561,14 +12617,19 @@ function notifyPrayer(prayerKey, isTest, mode) {
                     if (!manual) { try { if (window.ymShowUpdateDialog) window.ymShowUpdateDialog(j.version, j.apkUrl, true); } catch (e) {} }
                     if (st) st.innerHTML = 'تتوفر نسخة أحدث من التطبيق (' + (j.version||'') + ') — ثبّت آخر إصدار';
                     var b0 = document.getElementById('btn-check-update');
-                    if (b0) { b0.textContent = '⬇ تحميل آخر إصدار'; b0.onclick = function(){ window.open(j.apkUrl || 'https://github.com/onepro182/YaMousahil/releases/latest/download/app-release.apk', '_blank'); }; }
+                    if (b0) { b0.textContent = '⬇ تحميل آخر إصدار'; b0.onclick = function(){ ymOpenUrl(j.apkUrl || YM_APK_URL); }; }
                     return;
                 }
-                if (j && j.version && j.version !== APP_VERSION) {
-                    if (!manual) { try { if (window.ymShowUpdateDialog) window.ymShowUpdateDialog(j.version, j.apkUrl); } catch (e) {} }
+                var _installed = ymInstalledVersion();
+                if (j && j.version && ymVersionNewer(j.version, _installed)) {
+                    var _isApk = (typeof window.__APK_BUILD__ === 'number');
+                    if (!manual) { try { if (window.ymShowUpdateDialog) window.ymShowUpdateDialog(j.version, j.apkUrl || YM_APK_URL, _isApk); } catch (e) {} }
                     if (st) st.innerHTML = 'يتوفر إصدار جديد (' + j.version + ')';
                     var b = document.getElementById('btn-check-update');
-                    if (b) { b.textContent = '⬇ تثبيت التحديث'; b.onclick = ymApplyUpdate; }
+                    if (b) {
+                        b.textContent = _isApk ? '⬇ تحميل آخر إصدار' : '⬇ تثبيت التحديث';
+                        b.onclick = _isApk ? function () { ymOpenUrl(j.apkUrl || YM_APK_URL); } : ymApplyUpdate;
+                    }
                     if (window.__yaSwReg) window.__yaSwReg.update();
                 } else if (manual && st) { st.innerHTML = 'تتوفر على آخر نسخة للبرنامج .. دعواتكم مع المطور .'; }
                 if (window.__yaSwReg) window.__yaSwReg.update();
@@ -15116,7 +15177,7 @@ window.ymShowUpdateDialog = function (ver, apkUrl, forceApk) {
         var nb = document.getElementById('btn-update-now');
         nb.onclick = function () {
             d.style.display = 'none';
-            if (forceApk && apkUrl) { window.open(apkUrl, '_blank'); return; }
+            if (apkUrl && (forceApk || typeof window.__APK_BUILD__ === 'number')) { ymOpenUrl(apkUrl); return; }
             if (window.ymApplyUpdate) window.ymApplyUpdate(); else location.reload();
         };
         document.getElementById('btn-update-later').onclick = function () { d.style.display = 'none'; };

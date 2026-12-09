@@ -91,6 +91,41 @@ public class AdhanBridge {
         return PrayerAlarmScheduler.describe(activity);
     }
 
+    /** Version installee de l'APK (ex. "2.4.1"). */
+    @JavascriptInterface
+    public String appVersion() {
+        try {
+            return BuildConfig.VERSION_NAME;
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    @JavascriptInterface
+    public int appBuild() {
+        try {
+            return BuildConfig.VERSION_CODE;
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
+
+    /** Ouvre un lien dans le navigateur du telephone (telechargement de l'APK, liens externes). */
+    @JavascriptInterface
+    public boolean openUrl(String url) {
+        try {
+            if (url == null) return false;
+            String u = url.trim();
+            if (!u.startsWith("https://") && !u.startsWith("http://")) return false;
+            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(u));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            activity.startActivity(i);
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     @JavascriptInterface
     public void openExactAlarmSettings() {
         try {
