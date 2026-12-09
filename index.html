@@ -18,7 +18,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="يا مسهّل">
     <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Alexandria:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js"></script>
+    <script src="assets/vendor/adhan.umd.min.js"></script>
     <script>
     (function(){
       var _cache = {};
@@ -845,7 +845,20 @@
         }
         body.is-mobile #home-prayer-times .time-box.is-now{background:var(--cream);}
         body.is-mobile #home-prayer-times .time-box.is-next{background:rgba(212,175,55,.15);}
-        .fav-header-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
+                /* ===== 2.4.3 : source des horaires + aiguillage par priere ===== */
+        .prayer-src{margin:-8px 0 14px;text-align:center;font-size:.74rem;color:var(--text-dim);display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;}
+        .prayer-src .psrc-badge{display:inline-block;padding:2px 9px;border-radius:999px;border:1px solid rgba(212,175,55,.5);color:var(--gold);font-weight:700;font-size:.7rem;}
+        .prayer-src .psrc-badge.calc{border-color:rgba(255,255,255,.2);color:var(--text-dim);font-weight:600;}
+        .per-prayer-box{margin:14px 0 6px;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:10px 12px;background:rgba(255,255,255,.03);}
+        .per-prayer-box .pp-head{display:flex;align-items:center;justify-content:space-between;font-size:.82rem;color:var(--gold);font-weight:700;margin-bottom:4px;}
+        .per-prayer-box .pp-head .pp-cols{display:flex;gap:26px;font-size:.72rem;color:var(--text-dim);font-weight:600;}
+        .per-prayer-box .pp-row{display:flex;align-items:center;justify-content:space-between;padding:4px 0;border-top:1px solid rgba(255,255,255,.06);}
+        .per-prayer-box .pp-row:first-of-type{border-top:0;}
+        .per-prayer-box .pp-name{font-size:.95rem;}
+        .per-prayer-box .pp-switches{display:flex;gap:26px;align-items:center;}
+        .per-prayer-box .switch{transform:scale(.8);transform-origin:center;}
+        .time-box .muted-dot{font-size:.6rem;opacity:.7;margin-top:2px;}
+.fav-header-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
         .fav-next-prayer-row{display:flex;align-items:center;justify-content:flex-start;gap:8px;margin:0 0 4px;}
         .fav-next-prayer{display:none;align-items:center;gap:6px;font-family:var(--font);font-size:.82rem;color:var(--text-dim);white-space:nowrap;}
         .fav-next-prayer .fav-next-name{color:var(--gold);font-weight:700;}
@@ -3214,6 +3227,7 @@ body.is-mobile [id$="-screen"]:not(#home-screen) > header .back-btn{display:none
                 <main class="main-layout">
                     <div class="apps-column">
                         <div class="prayer-row" id="home-prayer-times"></div>
+                    <div class="prayer-src" id="prayer-src-line"><span class="psrc-badge" id="prayer-src-badge">توقيت وزارة الأوقاف</span><span id="prayer-src-note"></span></div>
                             <div class="apps-scroll-area">
                             <div class="fav-next-prayer-row">
                                 <div class="fav-next-prayer" id="fav-next-prayer"><span class="fav-next-label">الصلاة القادمة</span> <span class="fav-next-name" id="fav-next-prayer-name">--</span> <span class="fav-next-time" id="fav-next-countdown">--:--:--</span></div>
@@ -5710,6 +5724,14 @@ body.is-mobile [id$="-screen"]:not(#home-screen) > header .back-btn{display:none
                                     <label class="setting-tile" for="set-reminder-text"><span class="setting-duo-label">رسالة تنبيه على الشاشة</span><span class="switch"><input type="checkbox" id="set-reminder-text" checked><span class="slider"></span></span></label>
                                     <label class="setting-tile" for="set-reminder-voice"><span class="setting-duo-label">تنبيه صوتي بالعربية</span><span class="switch"><input type="checkbox" id="set-reminder-voice" checked><span class="slider"></span></span></label>
                                 </div>
+                                <div class="per-prayer-box" id="per-prayer-box">
+                                    <div class="pp-head"><span>تخصيص كل صلاة</span><span class="pp-cols"><span>الأذان</span><span>التذكير</span></span></div>
+                                    <div class="pp-row"><span class="pp-name">الفجر</span><span class="pp-switches"><label class="switch"><input type="checkbox" id="pp-adhan-fajr" checked><span class="slider"></span></label><label class="switch"><input type="checkbox" id="pp-rem-fajr" checked><span class="slider"></span></label></span></div>
+                                    <div class="pp-row"><span class="pp-name">الظهر</span><span class="pp-switches"><label class="switch"><input type="checkbox" id="pp-adhan-dhuhr" checked><span class="slider"></span></label><label class="switch"><input type="checkbox" id="pp-rem-dhuhr" checked><span class="slider"></span></label></span></div>
+                                    <div class="pp-row"><span class="pp-name">العصر</span><span class="pp-switches"><label class="switch"><input type="checkbox" id="pp-adhan-asr" checked><span class="slider"></span></label><label class="switch"><input type="checkbox" id="pp-rem-asr" checked><span class="slider"></span></label></span></div>
+                                    <div class="pp-row"><span class="pp-name">المغرب</span><span class="pp-switches"><label class="switch"><input type="checkbox" id="pp-adhan-maghrib" checked><span class="slider"></span></label><label class="switch"><input type="checkbox" id="pp-rem-maghrib" checked><span class="slider"></span></label></span></div>
+                                    <div class="pp-row"><span class="pp-name">العشاء</span><span class="pp-switches"><label class="switch"><input type="checkbox" id="pp-adhan-isha" checked><span class="slider"></span></label><label class="switch"><input type="checkbox" id="pp-rem-isha" checked><span class="slider"></span></label></span></div>
+                                </div>
                                 <div class="setting-row" style="justify-content:center;margin-top:15px;"><button type="button" class="file-btn" id="btn-test-reminder" style="background:var(--glass-bg);backdrop-filter:blur(10px);border:1px solid var(--gold);color:var(--gold);font-weight:bold;width:100%;justify-content:center;">▶ اختبار شاشة التنبيه</button></div>
                                 <div class="setting-row" id="row-test-background" style="justify-content:center;margin-top:10px;"><button type="button" class="file-btn" id="btn-test-background" style="background:var(--glass-bg);backdrop-filter:blur(10px);border:1px solid #4ade80;color:#4ade80;font-weight:bold;width:100%;justify-content:center;">🔔 اختبار إشعار الخلفية (اقفل الهاتف — خلال 15 ثانية)</button></div>
                             </div>
@@ -5726,7 +5748,7 @@ body.is-mobile [id$="-screen"]:not(#home-screen) > header .back-btn{display:none
                                     <p class="about-desc" data-i18n="about_desc">اكتشف YaMousahil، التطبيق الذي يجمع روحانية القرآن الكريم والعبادة والأدوات الإيمانية، في تجربة رقمية متكاملة صُممت لتكون قريبة منك أينما كنت.</p>
                                     <div class="contact-info"><p class="about-credit">مع تحياتي: <strong>مهندس/ جمال ـ ح ـ</strong></p><p class="about-dua">نسألكم الدعاء 🤲</p><a id="btn-apk-download" href="https://github.com/onepro182/YaMousahil/releases/latest/download/app-release.apk" target="_blank" style="display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:8px 14px;border-radius:12px;border:1px solid var(--gold);background:rgba(212,175,55,0.12);color:#ffee9e;font-family:var(--font);font-weight:700;font-size:.85rem;text-decoration:none;">📲 تحميل أحدث إصدار من التطبيق (APK)</a></div>
                                     <div class="setting-row setting-row--inline" style="margin-top:12px;"><div class="setting-title">تحديث التطبيق</div><div class="toggle-group"><button type="button" class="group-btn" id="btn-check-update">🔄 البحث عن تحديث</button></div></div>
-                                    <div id="update-status" style="font-size:.85rem;color:var(--text-dim);text-align:center;margin:6px 0;">الإصدار الحالي: <b id="app-version">2.4.2</b></div>
+                                    <div id="update-status" style="font-size:.85rem;color:var(--text-dim);text-align:center;margin:6px 0;">الإصدار الحالي: <b id="app-version">2.4.3</b></div>
                                     <div class="setting-row setting-row--inline"><div class="setting-title">ادعمنا</div><div class="toggle-group"><button type="button" class="group-btn" id="btn-support-us">❤️ ادعمنا</button></div></div>
                                     <div class="setting-row setting-row--inline"><div class="setting-title">سجل الأخطاء</div><div class="toggle-group"><button type="button" class="group-btn" id="btn-error-log">عرض (<span id="error-log-count">0</span>)</button><button type="button" class="group-btn" id="btn-error-clear">مسح</button></div></div>
                                     <pre id="error-log-view" style="display:none;max-height:160px;overflow:auto;font-size:.7rem;background:rgba(0,0,0,.3);padding:8px;border-radius:8px;direction:ltr;text-align:left;"></pre>
@@ -5969,6 +5991,7 @@ body.is-mobile [id$="-screen"]:not(#home-screen) > header .back-btn{display:none
         let settings = {
             countryId:'morocco', cityId:'oujda', method:'Morocco', asr:'Shafi', clockFormat:24, gmtOffset:1, clockTz:'auto',
             adhanEnabled:true, adhanVoice:'azan1', reminderEnabled:false, reminderMinutes:10,
+            adhanPer:{fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true}, reminderPer:{fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true},
             reminderText:true, reminderVoice:true, theme:'default',
             language:'ar',
             showSeconds:false,
@@ -6042,6 +6065,8 @@ body.is-mobile [id$="-screen"]:not(#home-screen) > header .back-btn{display:none
                 // attention : clockTz=0 est une valeur valide -> il faut tester la presence de la cle
                 if (!('clockTz' in parsed)) settings.clockTz = 'auto';
                 if(!settings.adjustments) settings.adjustments = { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 };
+                if(!settings.adhanPer) settings.adhanPer = {fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true};
+                if(!settings.reminderPer) settings.reminderPer = {fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true};
                 // ancienne valeur par defaut (-1h) : elle decalait tous les horaires -> retour a l'heure officielle
                 if (Number(settings.globalOffset) === -60) settings.globalOffset = 0;
             }
@@ -6190,6 +6215,63 @@ body.is-mobile [id$="-screen"]:not(#home-screen) > header .back-btn{display:none
             });
         }
 
+                /* ===== Horaires officiels du Ministere des Habous (habous.gov.ma) =====
+           Tableaux publies, recopies tels quels (voir assets/data/habous/*.json et
+           scripts/fetch-habous.py). Chaque ligne = 6 heures "HHMM" : fajr, chourouk,
+           dhuhr, asr, maghrib, isha, en heure legale marocaine du jour. */
+        /* HABOUS_INLINE_START (genere par scripts/fetch-habous.py - ne pas editer a la main) */
+        var HABOUS_DATA = {"2026-12":{"agadir":["054707131232151817421857","054807141233151817421857","054807151233151817421857","054907151233151817421857","055007161234151917421858","055107171234151917421858","055107181235151917421858","055207181235151917431858","055307191236151917431858","055307201236152017431859","055407211237152017431859","055407211237152017431859","055507221237152017441900","055607231238152117441900","055607231238152117441900","055707241239152117451901","055707241239152217451901","055807251240152217461902","055807261240152317461902","055907261241152317461902","060007271241152417471903","060007271242152417471903","060107281242152517481904","060107281243152517481905","060107291243152617491905","060207291244152617501906","060207291244152717501906","060307301245152817511907","060307301245152817521907","060307301246152917521908","060407311246153017531909"],"casablanca":["054307131225150417271845","054407141225150417271845","054507151225150417271845","054607161226150417271846","054607161226150417271846","054707171227150417271846","054807181227150417271846","054807191228150417271846","054907201228150517271846","055007201228150517271847","055007211229150517281847","055107221229150517281847","055207221230150617281847","055207231230150617281848","055307241231150617291848","055407241231150717291848","055407251232150717291849","055507261232150717301849","055507261233150817301850","055607271233150817311850","055607271234150917311851","055707281234150917321851","055707281235151017321852","055807291235151017331852","055807291236151117331853","055907291236151117341853","055907301237151217351854","055907301237151317351855","060007311238151317361855","060007311238151417371856","060007311239151517371857"],"fes":["053307021214145217161834","053407031214145217161834","053507041215145217161834","053607051215145217161834","053607061216145217161834","053707071216145217161834","053807071217145217161835","053807081217145317161835","053907091217145317161835","054007101218145317171835","054007101218145317171835","054107111219145317171836","054207121219145417171836","054207131220145417181836","054307131220145417181837","054407141221145517181837","054407141221145517191837","054507151222145617191838","054507161222145617191838","054607161223145617201839","054607171223145717201839","054707171224145717211840","054707181224145817211840","054807181225145917221841","054807191225145917231841","054907191226150017231842","054907191226150017241843","054907201227150117241843","055007201227150217251844","055007201228150217261845","055007201228150317271845"],"marrakech":["054207091226151017341849","054307091227151017341849","054407101227151017341850","054507111227151017341850","054507121228151017341850","054607121228151017341850","054707131229151017351850","054707141229151017351850","054807151229151017351851","054907151230151117351851","054907161230151117351851","055007171231151117351851","055107181231151217361852","055107181232151217361852","055207191232151217361852","055207191233151317371853","055307201233151317371853","055407211234151317381854","055407211234151417381854","055507221235151417381854","055507221235151517391855","055607231236151517391855","055607231236151617401856","055707241237151617401857","055707241237151717411857","055707241238151717421858","055807251238151817421858","055807251239151917431859","055907261239151917441859","055907261240152017441900","055907261240152117451901"],"meknes":["053507041216145517191837","053607051217145517191837","053707051217145517191837","053807061218145517191837","053807071218145517191837","053907081218145517191837","054007091219145517191837","054007091219145517201837","054107101220145517201837","054207111220145617201838","054307121221145617201838","054307121221145617201838","054407131222145617201839","054407141222145717211839","054507141222145717211839","054607151223145717211840","054607161223145817221840","054707161224145817221840","054707171224145917231841","054807171225145917231841","054807181225150017241842","054907181226150017241842","054907191226150117251843","055007191227150117251843","055007201227150217261844","055107201228150217261845","055107211228150317271845","055207211229150417281846","055207211229150417281846","055207211230150517291847","055307221230150617301848"],"oujda":["052206511202143817031821","052206511202143817031821","052306521203143817031821","052406531203143817031821","052506541203143817031821","052506551204143917031821","052606561204143917031821","052706561205143917031822","052806571205143917041822","052806581206143917041822","052906591206143917041822","053006591206144017041822","053007001207144017041823","053107011207144017051823","053207011208144117051823","053207021208144117051824","053307031209144117061824","053307031209144217061825","053407041210144217061825","053407041210144317071826","053507051211144317071826","053507051211144417081827","053607061212144417081827","053607061212144517091828","053707071213144517101828","053707071213144617101829","053807071214144617111829","053807081214144717111830","053807081215144817121831","053907081215144817131831","053907091216144917141832"],"rabat":["054107111221150017221842","054107121222150017221842","054207131222150017221842","054307141223150017221842","054407151223150017221842","054407161223150017221842","054507161224150017221842","054607171224150017221842","054607181225150017221842","054707191225150017221843","054807191226150117231843","054807201226150117231843","054907211227150117231843","055007221227150217231844","055007221228150217241844","055107231228150217241844","055207231228150317241845","055207241229150317251845","055307251229150317251846","055307251230150417261846","055407261230150417261847","055407261231150517271847","055507271231150517271848","055507271232150617281848","055607281232150717281849","055607281233150717291849","055607281233150817301850","055707291234150817301851","055707291234150917311851","055707291235151017321852","055807291235151017321853"],"tanger":["053907101217145117151835","053907111218145117151835","054007121218145117151835","054107131218145117151835","054207141219145117151835","054207151219145117151835","054307151220145117151835","054407161220145217151836","054507171221145217151836","054507181221145217151836","054607191222145217151836","054707191222145217151836","054707201222145317161837","054807211223145317161837","054907211223145317161837","054907221224145417161838","055007231224145417171838","055007231225145417171839","055107241225145517181839","055107241226145517181839","055207251226145617191840","055207251227145617191840","055307261227145717201841","055307261228145717201842","055407271228145817211842","055407271229145917211843","055507281229145917221843","055507281230150017231844","055507281230150017231845","055607281231150117241845","055607291231150217251846"]}};
+        /* HABOUS_INLINE_END */
+        // Ecart constate entre le calcul astronomique et les 248 lignes officielles de
+        // decembre 2026 (8 villes) : mediane par priere, appliquee seulement quand la
+        // date n'est pas couverte par un tableau publie (jamais sur une date couverte).
+        var HABOUS_FALLBACK = { fajr: 0, sunrise: -5, dhuhr: 5, asr: 0, maghrib: 5, isha: 0 };
+        var HABOUS_KEYS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+        var HABOUS_RAW_BASE = 'https://raw.githubusercontent.com/onepro182/YaMousahil/main/assets/data/habous/';
+        var habousRemote = {};        // mois recuperes depuis le reseau
+        var habousTried = {};         // mois deja demandes (evite les boucles)
+        function habousMonthKey(y, m) { return y + '-' + (m < 10 ? '0' + m : m); }
+        function habousRows(cityId, key) {
+            var pack = HABOUS_DATA[key] || habousRemote[key];
+            return (pack && pack[cityId]) ? pack[cityId] : null;
+        }
+        function habousRowFor(cityId, date) {
+            if (!date) return null;
+            var key = habousMonthKey(date.getFullYear(), date.getMonth() + 1);
+            var rows = habousRows(cityId, key);
+            if (!rows) return null;
+            var row = rows[date.getDate() - 1];
+            return (row && row.length === 24) ? row : null;
+        }
+        function habousCovered(cityId, date) { return !!habousRowFor(cityId, date); }
+        // heure murale marocaine -> instant reel (regle officielle du Maroc)
+        function habousWallDate(y, mo, d, hh, mm) {
+            var naive = Date.UTC(y, mo, d, hh, mm, 0);
+            var off = 0;
+            try { off = moroccoOffsetMinutes(new Date(naive)); } catch (e) { off = 0; }
+            var inst = naive - off * 60000;
+            try { var off2 = moroccoOffsetMinutes(new Date(inst)); if (off2 !== off) inst = naive - off2 * 60000; } catch (e) {}
+            return new Date(inst);
+        }
+        // recharge un mois absent du paquet embarque (le depot publie un fichier par mois)
+        function loadHabousMonth(key) {
+            if (habousTried[key] || typeof fetch !== 'function') return;
+            habousTried[key] = true;
+            var url = HABOUS_RAW_BASE + key + '.json';
+            fetch(url, { cache: 'no-store' }).then(function (r) {
+                return r.ok ? r.json() : null;
+            }).then(function (j) {
+                if (!j || !j.cities) return;
+                habousRemote[key] = j.cities;
+                try { refreshPrayerData(); renderUI(); } catch (e) {}
+            }).catch(function () {});
+        }
+        function ensureHabousMonth(date) {
+            if (!date) return;
+            var key = habousMonthKey(date.getFullYear(), date.getMonth() + 1);
+            if (!HABOUS_DATA[key] && !habousRemote[key]) loadHabousMonth(key);
+        }
+
         function calculateForLocation(cityId, date, method, asr) {
             const city = CITIES_DB[cityId] || CITIES_DB.oujda;
             const coords = new adhan.Coordinates(city.lat, city.lng);
@@ -6198,12 +6280,22 @@ body.is-mobile [id$="-screen"]:not(#home-screen) > header .back-btn{display:none
             else { params = adhan.CalculationMethod[method] ? adhan.CalculationMethod[method]() : adhan.CalculationMethod.MuslimWorldLeague(); }
             params.madhab = asr === 'Hanafi' ? adhan.Madhab.Hanafi : adhan.Madhab.Shafi;
             const times = new adhan.PrayerTimes(coords, date, params);
-            PRAYER_ORDER.forEach(key => {
-                if (times[key]) {
-                    let offsetMs = (Number(settings.globalOffset) || 0) * 60000;
-                    let manualMs = (settings.adjustments[key] || 0) * 60000;
-                    times[key] = new Date(times[key].getTime() + offsetMs + manualMs);
+            // Tableau officiel publie : il fait foi, au quart d'heure pres... non : a la minute pres.
+            const official = (method === 'Morocco') ? habousRowFor(cityId, date) : null;
+            HABOUS_KEYS.forEach((key, idx) => {
+                let base = null;
+                if (official) {
+                    const hh = Number(official.substr(idx * 4, 2));
+                    const mm = Number(official.substr(idx * 4 + 2, 2));
+                    base = habousWallDate(date.getFullYear(), date.getMonth(), date.getDate(), hh, mm);
+                } else if (times[key]) {
+                    base = new Date(times[key].getTime());
+                    if (method === 'Morocco' && HABOUS_FALLBACK[key]) base = new Date(base.getTime() + HABOUS_FALLBACK[key] * 60000);
                 }
+                if (!base) return;
+                const offsetMs = (Number(settings.globalOffset) || 0) * 60000;
+                const manualMs = (settings.adjustments[key] || 0) * 60000;
+                times[key] = new Date(base.getTime() + offsetMs + manualMs);
             });
             return times;
         }
@@ -6211,6 +6303,7 @@ body.is-mobile [id$="-screen"]:not(#home-screen) > header .back-btn{display:none
         function computePrayerTimes(date) { return calculateForLocation(settings.cityId, date, settings.method, settings.asr); }
 
         function refreshPrayerData() {
+            try { ensureHabousMonth(locationDate()); } catch (e) {}
             const now = new Date(); const today = locationDate(); const tomorrow = new Date(today); tomorrow.setDate(tomorrow.getDate() + 1);
             prayerTimesToday = computePrayerTimes(today); prayerTimesTomorrow = computePrayerTimes(tomorrow);
             currentPrayerKey = null; for (const k of PRAYER_ORDER) if (prayerTimesToday[k] <= now) currentPrayerKey = k; if (!currentPrayerKey) currentPrayerKey = 'isha';
@@ -6222,6 +6315,10 @@ body.is-mobile [id$="-screen"]:not(#home-screen) > header .back-btn{display:none
         // L'APK expose window.AndroidAdhan : les heures de priere (aujourd'hui + demain)
         // sont programmees via AlarmManager — l'alerte s'affiche meme si l'app est fermee
         // ou le telephone verrouille. Sur le web (sans bridge), rien ne change.
+        // ==== aiguillage par priere (2.4.3) ====
+        function perPrayerOn(map, key) { return !map || map[key] !== false; }
+        function adhanOn(key) { return !!settings.adhanEnabled && perPrayerOn(settings.adhanPer, key); }
+        function reminderOn(key) { return !!settings.reminderEnabled && perPrayerOn(settings.reminderPer, key); }
         function scheduleBackgroundPrayers() {
             try {
                 if (!window.AndroidAdhan || typeof window.AndroidAdhan.sync !== 'function') return;
@@ -6233,10 +6330,10 @@ body.is-mobile [id$="-screen"]:not(#home-screen) > header .back-btn{display:none
                         var t = timesObj && timesObj[k]; if (!t) return;
                         var at = t.getTime(); if (!isFinite(at)) return;
                         var name = (typeof PRAYER_NAMES !== 'undefined' && PRAYER_NAMES[k]) ? PRAYER_NAMES[k] : k;
-                        if (settings.adhanEnabled && at > Date.now()) {
+                        if (adhanOn(k) && at > Date.now()) {
                             items.push({ key: k + '_' + tag, pkey: k, name: name, at: at, type: 'adhan' });
                         }
-                        if (settings.reminderEnabled) {
+                        if (reminderOn(k)) {
                             var ratt = at - reminderMin * 60000;
                             if (ratt > Date.now()) {
                                 items.push({ key: k + '_' + tag + '_rem', pkey: k, name: name, at: ratt, type: 'reminder', reminderMinutes: reminderMin });
@@ -6398,9 +6495,20 @@ body.is-mobile [id$="-screen"]:not(#home-screen) > header .back-btn{display:none
                 if (key === currentPrayerKey) { box.classList.add('is-now'); box.innerHTML = `<div class="name-line"><span class="badge">الآن</span><span class="nm">${prayerLabel(key)}</span></div><div class="time">${formatTime(prayerTimesToday[key])}</div>`; }
                 else if (key === nextPrayerKey) { box.classList.add('is-next'); box.style.cursor = 'pointer'; box.title = 'اضغط للاستماع'; box.innerHTML = `<div class="name-line"><span class="badge">التالية</span><span class="nm">${prayerLabel(key)}</span></div><div class="time">${formatTime(prayerTimesToday[key])}</div>`; box.onclick = () => { if (typeof window.announceNextPrayer === 'function') window.announceNextPrayer(PRAYER_NAMES[key]); else if (typeof speakArabic === 'function') speakArabic('باقي على صلاة ' + PRAYER_NAMES[key]); }; }
                 else { box.innerHTML = `<div class="name">${prayerLabel(key)}</div><div class="time">${formatTime(prayerTimesToday[key])}</div>`; }
+                try { if (!adhanOn(key) && !reminderOn(key)) { const _md = document.createElement('div'); _md.className = 'muted-dot'; _md.textContent = '🔕'; box.appendChild(_md); } } catch (e) {}
                 homePrayerContainer.appendChild(box);
             });
             document.getElementById('home-next-prayer-name').textContent = PRAYER_NAMES[nextPrayerKey];
+            try {
+                const _badge = document.getElementById('prayer-src-badge');
+                if (_badge) {
+                    const _covered = (settings.method === 'Morocco') && habousCovered(settings.cityId, locationDate());
+                    _badge.textContent = _covered ? 'توقيت وزارة الأوقاف' : 'حساب فلكي';
+                    _badge.className = 'psrc-badge' + (_covered ? '' : ' calc');
+                    const _note = document.getElementById('prayer-src-note');
+                    if (_note) _note.textContent = _covered ? 'مطابق للجدول الرسمي' : 'تقدير فلكي (± دقيقتان)';
+                }
+            } catch (e) {}
             const _fnp = document.getElementById('fav-next-prayer-name'); if (_fnp) _fnp.textContent = PRAYER_NAMES[nextPrayerKey];
             const now = new Date(); const city = CITIES_DB[settings.cityId];
             const hijri = moroccoNow(now).toLocaleDateString('ar-MA-u-nu-latn-ca-islamic-umalqura', { timeZone:'UTC', day:'numeric', month:'long', year:'numeric' });
@@ -12139,6 +12247,7 @@ var adabScreen = document.getElementById('tilawah-adab-screen');
             document.getElementById('set-adhan-toggle').checked = !!settings.adhanEnabled;
             document.getElementById('set-adhan-voice').value = settings.adhanVoice || 'azan1';
             document.getElementById('set-reminder-toggle').checked = !!settings.reminderEnabled;
+            ['fajr','dhuhr','asr','maghrib','isha'].forEach(function(k){ var _a=document.getElementById('pp-adhan-'+k), _r=document.getElementById('pp-rem-'+k); if(_a) _a.checked = perPrayerOn(settings.adhanPer,k); if(_r) _r.checked = perPrayerOn(settings.reminderPer,k); });
             document.getElementById('set-reminder-minutes').value = String(settings.reminderMinutes || 10);
             document.getElementById('set-reminder-text').checked = settings.reminderText !== false;
             document.getElementById('set-reminder-voice').checked = settings.reminderVoice !== false;
@@ -12210,6 +12319,8 @@ var adabScreen = document.getElementById('tilawah-adab-screen');
             settings.adhanEnabled = document.getElementById('set-adhan-toggle').checked;
             settings.adhanVoice = document.getElementById('set-adhan-voice').value;
             settings.reminderEnabled = document.getElementById('set-reminder-toggle').checked;
+            settings.adhanPer = settings.adhanPer || {}; settings.reminderPer = settings.reminderPer || {};
+            ['fajr','dhuhr','asr','maghrib','isha'].forEach(function(k){ var _a=document.getElementById('pp-adhan-'+k), _r=document.getElementById('pp-rem-'+k); if(_a) settings.adhanPer[k]=!!_a.checked; if(_r) settings.reminderPer[k]=!!_r.checked; });
             settings.reminderMinutes = parseInt(document.getElementById('set-reminder-minutes').value, 10);
             settings.reminderText = document.getElementById('set-reminder-text').checked;
             settings.reminderVoice = document.getElementById('set-reminder-voice').checked;
@@ -12542,7 +12653,7 @@ function notifyPrayer(prayerKey, isTest, mode) {
             } catch (e3) { return false; }
         };
         // Service Worker (notifications/alertes en arrière-plan quand possible)
-        var APP_VERSION = '2.4.2';
+        var APP_VERSION = '2.4.3';
         (function registerYaSw(){
             try {
                 if (!('serviceWorker' in navigator)) return;
@@ -12745,7 +12856,7 @@ function notifyPrayer(prayerKey, isTest, mode) {
                 }
                 if (!target) return;
 
-                if (settings.reminderEnabled) {
+                if (reminderOn(key)) {
                     const reminderAt = target.getTime() - (Number(settings.reminderMinutes) || 10) * 60000;
                     const reminderKey = prayerAlertKey(target, key, 'reminder');
                     if (now.getTime() >= reminderAt && now.getTime() < target.getTime() && !alertAlreadySent(reminderKey)) {
@@ -12760,7 +12871,7 @@ function notifyPrayer(prayerKey, isTest, mode) {
                         }
                     }
                 }
-                if (settings.adhanEnabled) {
+                if (adhanOn(key)) {
                     const adhanKey = prayerAlertKey(target, key, 'adhan');
                     if (now.getTime() >= target.getTime() && now.getTime() < target.getTime() + 5000 && !alertAlreadySent(adhanKey)) {
                         markAlertSent(adhanKey);

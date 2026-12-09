@@ -1,5 +1,5 @@
 // YaMousahil Service Worker - offline cache + in-app updates
-const VERSION = '2.4.2';
+const VERSION = '2.4.3';
 const CACHE = 'yamousahil-' + VERSION;
 const SHELL = [
   './',
@@ -10,7 +10,9 @@ const SHELL = [
   'assets/icons/icon-192.png',
   'assets/icons/icon-512.png',
   'assets/data/quran-index.json',
-  'assets/data/fm6oa-times.json'
+  'assets/data/fm6oa-times.json',
+  'assets/data/habous/2026-12.json',
+  'assets/vendor/adhan.umd.min.js'
 ];
 
 self.addEventListener('install', function (event) {
