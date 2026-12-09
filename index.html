@@ -12597,7 +12597,7 @@ function notifyPrayer(prayerKey, isTest, mode) {
             try { location.href = u; return true; } catch (e2) {}
             return false;
         }
-        window.ymOpenUrl = ymOpenUrl; window.ymInstalledVersion = ymInstalledVersion; window.ymVersionNewer = ymVersionNewer;
+        window.ymOpenUrl = ymOpenUrl; window.ymInstalledVersion = ymInstalledVersion; window.ymVersionNewer = ymVersionNewer; window.YM_APK_URL = YM_APK_URL;
         // Dans l'APK, window.open ne fait rien : on le redirige vers le pont natif.
         try {
             if (window.AndroidAdhan && typeof window.AndroidAdhan.openUrl === 'function') {
@@ -15359,6 +15359,11 @@ window.ymShowUpdateDialog = function (ver, apkUrl, forceApk) {
         bar.querySelector('#ym-update-now').addEventListener('click', function () {
             try { window.__yaUpdating = true; } catch (e) {}
             var t = bar.querySelector('#ym-update-now'); if (t) t.textContent = '… جارٍ التحديث';
+            // Dans l'APK, recharger la page ne change pas la version installee : on ouvre l'APK.
+            try {
+                var inApp = (window.AndroidAdhan && typeof window.AndroidAdhan.openUrl === 'function') || /;\s*wv\)/i.test(navigator.userAgent || '');
+                if (inApp && typeof window.ymOpenUrl === 'function') { window.ymOpenUrl(window.YM_APK_URL); return; }
+            } catch (e) {}
             try { if (window.ymApplyUpdate) { window.ymApplyUpdate(); return; } } catch (e) {}
             try { location.reload(); } catch (e) {}
         });
