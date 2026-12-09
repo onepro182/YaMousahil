@@ -12574,13 +12574,25 @@ function notifyPrayer(prayerKey, isTest, mode) {
             } catch (e) {}
             return false;
         }
+        function ymIsWebView() {
+            try { return /;\s*wv\)/i.test(navigator.userAgent || ''); } catch (e) { return false; }
+        }
+        function ymBridgeOpen() {
+            try { return (window.AndroidAdhan && typeof window.AndroidAdhan.openUrl === 'function') ? window.AndroidAdhan.openUrl : null; } catch (e) { return null; }
+        }
+        function ymInApp() {
+            if (ymBridgeOpen()) return true;
+            return (typeof window.__APK_BUILD__ === 'number') || ymIsWebView();
+        }
         function ymInstalledVersion() {
             try { if (window.AndroidAdhan && typeof window.AndroidAdhan.appVersion === 'function') { var v = window.AndroidAdhan.appVersion(); if (v) return v; } } catch (e) {}
             return APP_VERSION;
         }
         function ymOpenUrl(url) {
             var u = String(url || YM_APK_URL);
-            try { if (window.AndroidAdhan && typeof window.AndroidAdhan.openUrl === 'function') { if (window.AndroidAdhan.openUrl(u)) return true; } } catch (e) {}
+            var native = ymBridgeOpen();
+            if (native) { try { if (native.call(window.AndroidAdhan, u)) return true; } catch (e) {} }
+            if (ymIsWebView()) { try { location.href = u; return true; } catch (e) {} }
             try { var w = window.open(u, '_blank'); if (w) return true; } catch (e) {}
             try { location.href = u; return true; } catch (e2) {}
             return false;
@@ -12604,9 +12616,9 @@ function notifyPrayer(prayerKey, isTest, mode) {
                     if (!a) return;
                     var href = a.getAttribute('href') || '';
                     if (!/^https?:\/\//i.test(href)) return;
-                    if (!(window.AndroidAdhan && typeof window.AndroidAdhan.openUrl === 'function')) return;
-                    ev.preventDefault();
-                    window.AndroidAdhan.openUrl(href);
+                    var _native = ymBridgeOpen();
+                    if (_native) { ev.preventDefault(); _native.call(window.AndroidAdhan, href); return; }
+                    if (ymIsWebView()) { ev.preventDefault(); location.href = href; }
                 } catch (e) {}
             }, true);
         } catch (e) {}
@@ -12621,8 +12633,11 @@ function notifyPrayer(prayerKey, isTest, mode) {
                     return;
                 }
                 var _installed = ymInstalledVersion();
+                // WebView sans pont natif = APK anterieur a 2.4.0 (le pont date de 2.4.0) : la version
+                // installee est inconnue, on ne peut pas la comparer a celle de la page.
+                if (ymIsWebView() && !ymBridgeOpen()) _installed = '0';
                 if (j && j.version && ymVersionNewer(j.version, _installed)) {
-                    var _isApk = (typeof window.__APK_BUILD__ === 'number');
+                    var _isApk = ymInApp();
                     if (!manual) { try { if (window.ymShowUpdateDialog) window.ymShowUpdateDialog(j.version, j.apkUrl || YM_APK_URL, _isApk); } catch (e) {} }
                     if (st) st.innerHTML = 'يتوفر إصدار جديد (' + j.version + ')';
                     var b = document.getElementById('btn-check-update');
@@ -15177,7 +15192,7 @@ window.ymShowUpdateDialog = function (ver, apkUrl, forceApk) {
         var nb = document.getElementById('btn-update-now');
         nb.onclick = function () {
             d.style.display = 'none';
-            if (apkUrl && (forceApk || typeof window.__APK_BUILD__ === 'number')) { ymOpenUrl(apkUrl); return; }
+            if (apkUrl && (forceApk || ymInApp())) { ymOpenUrl(apkUrl); return; }
             if (window.ymApplyUpdate) window.ymApplyUpdate(); else location.reload();
         };
         document.getElementById('btn-update-later').onclick = function () { d.style.display = 'none'; };
