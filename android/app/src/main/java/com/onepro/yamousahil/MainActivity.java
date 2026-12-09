@@ -4,6 +4,7 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
@@ -144,9 +145,46 @@ public class MainActivity extends Activity {
             }
         });
         web.loadUrl(HOME_URL);
+        // Si l'autorisation d'installation a ete accordee mais que le processus a ete tue
+        // pendant le passage par les reglages, on reprend le telechargement au demarrage.
+        try {
+            Updater.resumePending(this);
+        } catch (Throwable ignored) {
+        }
         checkForUpdate();
     }
 
+
+    // ===== Memoire de «لاحقًا» : une version ecartee ne revient pas avant 3 jours =====
+    private static final String UPD_PREFS = "ym_updates";
+    private static final long DISMISS_DELAY_MS = 3L * 24L * 60L * 60L * 1000L;
+
+    private SharedPreferences updPrefs() {
+        return getSharedPreferences(UPD_PREFS, MODE_PRIVATE);
+    }
+
+    private boolean isDismissed(String version) {
+        try {
+            if (version == null || version.length() == 0) return false;
+            SharedPreferences p = updPrefs();
+            String v = p.getString("dismissed_version", "");
+            long at = p.getLong("dismissed_at", 0L);
+            if (!version.equals(v)) return false;
+            return (System.currentTimeMillis() - at) < DISMISS_DELAY_MS;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private void dismissVersion(String version) {
+        try {
+            updPrefs().edit()
+                    .putString("dismissed_version", version == null ? "" : version)
+                    .putLong("dismissed_at", System.currentTimeMillis())
+                    .apply();
+        } catch (Throwable t) {
+        }
+    }
 
     // ===== Native self-update check: fetch version.json from the live site, prompt if newer =====
     private void checkForUpdate() {
@@ -171,6 +209,8 @@ public class MainActivity extends Activity {
                     final long minBuild = pickLong(json, "apkMinBuild");
                     boolean newer = minBuild > BuildConfig.VERSION_CODE || versionNewer(version, BuildConfig.VERSION_NAME);
                     if (!newer) return;
+                    // «لاحقًا» doit tenir : on ne repropose pas la meme version avant DELAY_MS.
+                    if (isDismissed(version)) return;
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
@@ -185,7 +225,12 @@ public class MainActivity extends Activity {
                                         Updater.start(MainActivity.this, u);
                                     }
                                 })
-                                .setNegativeButton("\u0644\u0627\u062D\u0642\u064B\u0627", null)
+                                .setNegativeButton("\u0644\u0627\u062D\u0642\u064B\u0627", new android.content.DialogInterface.OnClickListener() {
+                                    @Override
+                                    public void onClick(android.content.DialogInterface d, int which) {
+                                        dismissVersion(version);
+                                    }
+                                })
                                 .show();
                         }
                     });

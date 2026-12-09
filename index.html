@@ -5750,7 +5750,7 @@ body.is-mobile [id$="-screen"]:not(#home-screen) > header .back-btn{display:none
                                     <p class="about-desc" data-i18n="about_desc">اكتشف YaMousahil، التطبيق الذي يجمع روحانية القرآن الكريم والعبادة والأدوات الإيمانية، في تجربة رقمية متكاملة صُممت لتكون قريبة منك أينما كنت.</p>
                                     <div class="contact-info"><p class="about-credit">مع تحياتي: <strong>مهندس/ جمال ـ ح ـ</strong></p><p class="about-dua">نسألكم الدعاء 🤲</p><a id="btn-apk-download" href="https://github.com/onepro182/YaMousahil/releases/latest/download/app-release.apk" target="_blank" style="display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:8px 14px;border-radius:12px;border:1px solid var(--gold);background:rgba(212,175,55,0.12);color:#ffee9e;font-family:var(--font);font-weight:700;font-size:.85rem;text-decoration:none;">📲 تحميل أحدث إصدار من التطبيق (APK)</a></div>
                                     <div class="setting-row setting-row--inline" style="margin-top:12px;"><div class="setting-title">تحديث التطبيق</div><div class="toggle-group"><button type="button" class="group-btn" id="btn-check-update">🔄 البحث عن تحديث</button></div></div>
-                                    <div id="update-status" style="font-size:.85rem;color:var(--text-dim);text-align:center;margin:6px 0;">الإصدار الحالي: <b id="app-version">2.4.3</b></div>
+                                    <div id="update-status" style="font-size:.85rem;color:var(--text-dim);text-align:center;margin:6px 0;">الإصدار الحالي: <b id="app-version">2.4.4</b></div>
                                     <div class="setting-row setting-row--inline"><div class="setting-title">ادعمنا</div><div class="toggle-group"><button type="button" class="group-btn" id="btn-support-us">❤️ ادعمنا</button></div></div>
                                     <div class="setting-row setting-row--inline"><div class="setting-title">سجل الأخطاء</div><div class="toggle-group"><button type="button" class="group-btn" id="btn-error-log">عرض (<span id="error-log-count">0</span>)</button><button type="button" class="group-btn" id="btn-error-clear">مسح</button></div></div>
                                     <pre id="error-log-view" style="display:none;max-height:160px;overflow:auto;font-size:.7rem;background:rgba(0,0,0,.3);padding:8px;border-radius:8px;direction:ltr;text-align:left;"></pre>
@@ -12655,7 +12655,7 @@ function notifyPrayer(prayerKey, isTest, mode) {
             } catch (e3) { return false; }
         };
         // Service Worker (notifications/alertes en arrière-plan quand possible)
-        var APP_VERSION = '2.4.3';
+        var APP_VERSION = '2.4.4';
         (function registerYaSw(){
             try {
                 if (!('serviceWorker' in navigator)) return;
@@ -15471,7 +15471,21 @@ window.ymShowUpdateDialog = function (ver, apkUrl, forceApk) {
 /* ===== Auto-update: always load the newest build + update prompt on the main page ===== */
 (function () {
     if (window.__ymUpdInit) return; window.__ymUpdInit = true;
-    var MY_VERSION = '2.3.6';
+    // Version reellement installee : le pont natif la donne, sinon la version de la page.
+    // (avant 2.4.4 cette valeur etait figee a '2.3.6', donc la barre se croyait toujours
+    // depassee et revenait a chaque ouverture)
+    function ymBannerMyVersion() {
+        try {
+            if (window.AndroidAdhan && typeof window.AndroidAdhan.appVersion === 'function') {
+                var v = window.AndroidAdhan.appVersion();
+                if (v) return String(v);
+            }
+        } catch (e) {}
+        try { if (typeof APP_VERSION === 'string' && APP_VERSION) return APP_VERSION; } catch (e) {}
+        try { var el = document.getElementById('app-version'); if (el && el.textContent.trim()) return el.textContent.trim(); } catch (e) {}
+        return '0.0.0';
+    }
+    var MY_VERSION = ymBannerMyVersion();
     var bar = null;
     function ensureBar() {
         if (bar) return bar;
@@ -15485,6 +15499,8 @@ window.ymShowUpdateDialog = function (ver, apkUrl, forceApk) {
         (document.body || document.documentElement).appendChild(bar);
         bar.querySelector('#ym-update-now').addEventListener('click', function () {
             try { window.__yaUpdating = true; } catch (e) {}
+            // la barre se retire : le dialogue natif (ou l'installateur) prend le relais
+            try { bar.style.display = 'none'; } catch (e) {}
             var t = bar.querySelector('#ym-update-now'); if (t) t.textContent = '… جارٍ التحديث';
             // Dans l'APK, recharger la page ne change pas la version installee : on ouvre l'APK.
             try {
@@ -15496,12 +15512,37 @@ window.ymShowUpdateDialog = function (ver, apkUrl, forceApk) {
         });
         bar.querySelector('#ym-update-later').addEventListener('click', function () {
             bar.style.display = 'none';
-            try { sessionStorage.setItem('ym-update-dismissed', MY_VERSION); } catch (e) {}
+            // «لاحقاً» doit survivre a la fermeture de l'app : localStorage, pas sessionStorage,
+            // et memorise contre la version proposee (pas contre la version installee).
+            try {
+                localStorage.setItem('ym_update_dismissed', JSON.stringify({
+                    ver: (bar.querySelector('#ym-update-ver').textContent || '').replace(/[()]/g, '') || 'unknown',
+                    at: Date.now()
+                }));
+            } catch (e) {}
         });
         return bar;
     }
+    var DISMISS_MS = 7 * 24 * 60 * 60 * 1000;   // une version ecartee revient apres 7 jours
+    function ymDismissedFor(ver) {
+        try {
+            var raw = localStorage.getItem('ym_update_dismissed');
+            if (!raw) return false;
+            var d = JSON.parse(raw);
+            if (!d || !d.ver || !d.at) return false;
+            if (String(d.ver) !== String(ver || '')) return false;   // version plus recente : on repose la question
+            return (Date.now() - Number(d.at)) < DISMISS_MS;
+        } catch (e) { return false; }
+    }
     function showUpdatePrompt(ver) {
-        try { if (sessionStorage.getItem('ym-update-dismissed') === MY_VERSION) return; } catch (e) {}
+        // Rien a proposer si c'est la version deja installee.
+        if (ver) {
+            var _newer;
+            try { _newer = (typeof ymVersionNewer === 'function') ? ymVersionNewer(ver, MY_VERSION) : (String(ver) !== String(MY_VERSION)); }
+            catch (e) { _newer = String(ver) !== String(MY_VERSION); }
+            if (!_newer) return;
+        }
+        if (ymDismissedFor(ver)) return;
         var b = ensureBar();
         var v = b.querySelector('#ym-update-ver');
         if (v && ver) v.textContent = '(' + ver + ')';
@@ -15533,8 +15574,14 @@ window.ymShowUpdateDialog = function (ver, apkUrl, forceApk) {
             try { if (window.__yaSwReg) window.__yaSwReg.update(); } catch (e) {}
         } catch (e) {}
     }
-    setTimeout(checkServerVersion, 4000);
-    setInterval(checkServerVersion, 5 * 60 * 1000);
+    // Dans l'APK, la verification native (MainActivity.checkForUpdate) affiche deja la
+    // proposition de mise a jour : pas de deuxieme barre identique par-dessus.
+    var ymInApk = false;
+    try { ymInApk = !!(window.AndroidAdhan && typeof window.AndroidAdhan.startUpdate === 'function'); } catch (e) {}
+    if (!ymInApk) {
+        setTimeout(checkServerVersion, 4000);
+        setInterval(checkServerVersion, 5 * 60 * 1000);
+    }
     try { document.addEventListener('visibilitychange', function () { if (!document.hidden) checkServerVersion(); }); } catch (e) {}
 })();
 </script>

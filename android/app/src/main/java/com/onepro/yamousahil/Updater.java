@@ -3,7 +3,10 @@ package com.onepro.yamousahil;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
+import android.content.ClipData;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
@@ -44,6 +47,9 @@ public final class Updater {
         final String apkUrl = (url == null || url.trim().isEmpty()) ? DEFAULT_URL : url.trim();
         if (running) return;
         pendingUrl = apkUrl;
+        // Le passage par les reglages peut tuer le processus : on garde l'URL de cote
+        // pour reprendre le telechargement au prochain demarrage (resumePending).
+        savePending(act, apkUrl);
         if (needsInstallPermission(act)) {
             askInstallPermission(act);
             return;
@@ -58,6 +64,43 @@ public final class Updater {
         if (url == null) return;
         if (needsInstallPermission(act)) return;
         pendingUrl = null;
+        download(act, url);
+    }
+
+    private static final String PREFS = "ym_updates";
+    private static final String KEY_PENDING = "pending_apk_url";
+
+    private static void savePending(Context ctx, String url) {
+        try {
+            ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_PENDING, url).apply();
+        } catch (Throwable t) { /* rien */ }
+    }
+
+    private static void clearPending(Context ctx) {
+        try {
+            ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY_PENDING).apply();
+        } catch (Throwable t) { /* rien */ }
+    }
+
+    private static String loadPending(Context ctx) {
+        try {
+            return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_PENDING, null);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /**
+     * Reprise apres redemarrage : l'utilisateur avait lance la mise a jour, l'application
+     * est passee par les reglages Android puis le processus a ete tue. Au demarrage
+     * suivant, si l'autorisation est accordee, le telechargement reprend tout seul.
+     */
+    public static void resumePending(final Activity act) {
+        if (running) return;
+        String url = loadPending(act);
+        if (url == null || url.trim().isEmpty()) return;
+        if (needsInstallPermission(act)) return;
+        pendingUrl = url;
         download(act, url);
     }
 
@@ -92,7 +135,7 @@ public final class Updater {
                     })
                     .setNegativeButton("إلغاء", new DialogInterface.OnClickListener() {
                         @Override
-                        public void onClick(DialogInterface d, int w) { pendingUrl = null; }
+                        public void onClick(DialogInterface d, int w) { pendingUrl = null; clearPending(act); }
                     })
                     .show();
         } catch (Throwable t) { /* rien */ }
@@ -157,18 +200,29 @@ public final class Updater {
                     fos = new FileOutputStream(out);
                     byte[] buf = new byte[16384];
                     long done = 0;
+                    long lastUnknownMark = 0;
                     int n;
                     int lastPct = -1;
                     while ((n = in.read(buf)) > 0) {
                         fos.write(buf, 0, n);
                         done += n;
+                        if (total <= 0 && done - lastUnknownMark >= 262144L) {
+                            lastUnknownMark = done;
+                            final long kb = done / 1024;
+                            ui.post(new Runnable() {
+                                @Override public void run() { msg.setText("جارٍ تحميل التحديث… " + kb + " كيلوبايت"); }
+                            });
+                        }
                         if (total > 0) {
                             int pct = (int) (done * 100 / total);
                             if (pct != lastPct) {
                                 lastPct = pct;
                                 final int p = pct;
                                 ui.post(new Runnable() {
-                                    @Override public void run() { bar.setProgress(p); }
+                                    @Override public void run() {
+                                        bar.setProgress(p);
+                                        msg.setText("جارٍ تحميل التحديث… " + p + "%");
+                                    }
                                 });
                             }
                         }
@@ -179,6 +233,7 @@ public final class Updater {
 
                     final String err = verify(act, out);
                     if (err != null) throw new IllegalStateException(err);
+                    clearPending(act);
 
                     ui.post(new Runnable() {
                         @Override
@@ -253,7 +308,17 @@ public final class Updater {
             Intent i = new Intent(Intent.ACTION_VIEW);
             i.setDataAndType(uri, "application/vnd.android.package-archive");
             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            // Certains ROM (MIUI, ColorOS) ne propagent pas la permission de lecture via
+            // setData seul : le ClipData la transporte explicitement.
+            try { i.setClipData(ClipData.newRawUri("", uri)); } catch (Throwable ignored) { }
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (i.resolveActivity(act.getPackageManager()) == null) {
+                // Aucun installateur ne repond : on ouvre au moins le telechargement dans le navigateur.
+                Intent b = new Intent(Intent.ACTION_VIEW, Uri.parse(DEFAULT_URL));
+                b.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                act.startActivity(b);
+                return;
+            }
             act.startActivity(i);
         } catch (Throwable t) {
             try {
