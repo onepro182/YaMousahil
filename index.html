@@ -15494,6 +15494,7 @@ window.ymShowUpdateDialog = function (ver, apkUrl, forceApk) {
         bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:76px;z-index:99999;display:none;direction:rtl;background:linear-gradient(160deg,#14432f,#0c2e22);border:1px solid #d4af37;border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.5);align-items:center;gap:10px;font-family:inherit;';
         bar.innerHTML = '<div style="flex:1;color:#ffe9a8;font-weight:700;font-size:.9rem;line-height:1.5;">✨ يتوفر إصدار جديد <span id="ym-update-ver" style="opacity:.85;font-weight:400;"></span></div>' +
             '<button type="button" id="ym-update-now" style="background:#d4af37;color:#10261a;border:none;border-radius:10px;padding:8px 14px;font-weight:800;font-size:.85rem;cursor:pointer;white-space:nowrap;">تحديث الآن</button>' +
+            '<button type="button" id="ym-update-browser" style="display:none;background:transparent;color:#ffe9a8;border:1px solid rgba(255,233,168,.6);border-radius:10px;padding:8px 12px;font-weight:700;font-size:.85rem;cursor:pointer;white-space:nowrap;">تحميل عبر المتصفح</button>' +
             '<button type="button" id="ym-update-later" style="background:transparent;color:#d4af37;border:1px solid rgba(212,175,55,.5);border-radius:10px;padding:8px 12px;font-weight:700;font-size:.85rem;cursor:pointer;white-space:nowrap;">لاحقاً</button>';
         bar.style.display = 'none';
         (document.body || document.documentElement).appendChild(bar);
@@ -15509,6 +15510,28 @@ window.ymShowUpdateDialog = function (ver, apkUrl, forceApk) {
             } catch (e) {}
             try { if (window.ymApplyUpdate) { window.ymApplyUpdate(); return; } } catch (e) {}
             try { location.reload(); } catch (e) {}
+            // Rien ne garantit que l'installateur s'ouvre : on propose le navigateur au bout de 25 s.
+            setTimeout(function () {
+                try {
+                    var bb = bar.querySelector('#ym-update-browser');
+                    if (!bb) return;
+                    bb.style.display = 'inline-block';
+                    bar.style.display = 'flex';
+                    var ttl = bar.querySelector('#ym-update-ver');
+                    if (ttl) ttl.textContent = '— إن لم يظهر مثبّت أندرويد، استعمل «تحميل عبر المتصفح»';
+                } catch (e) {}
+            }, 25000);
+        });
+        bar.querySelector('#ym-update-browser').addEventListener('click', function () {
+            // Le navigateur du telephone telecharge et installe sans passer par notre content://
+            try { window.ymOpenUrl(window.YM_APK_URL); } catch (e) { try { location.href = window.YM_APK_URL; } catch (e2) {} }
+            try {
+                localStorage.setItem('ym_update_dismissed', JSON.stringify({
+                    ver: (bar.querySelector('#ym-update-ver').textContent || '').replace(/[()]/g, '') || 'unknown',
+                    at: Date.now()
+                }));
+            } catch (e) {}
+            bar.style.display = 'none';
         });
         bar.querySelector('#ym-update-later').addEventListener('click', function () {
             bar.style.display = 'none';

@@ -2,12 +2,14 @@ package com.onepro.yamousahil;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.PendingIntent;
 import android.content.DialogInterface;
 import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
+import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
 import android.net.Uri;
@@ -21,6 +23,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
@@ -238,8 +241,15 @@ public final class Updater {
                     ui.post(new Runnable() {
                         @Override
                         public void run() {
-                            try { dlg.dismiss(); } catch (Throwable t) { /* rien */ }
-                            install(act, out);
+                            try {
+                                msg.setText("تم التحميل — جارٍ التنصيب…");
+                                bar.setProgress(100);
+                            } catch (Throwable t) { /* rien */ }
+                            install(act, out, new Runnable() {
+                                @Override public void run() {
+                                    try { dlg.dismiss(); } catch (Throwable t) { /* rien */ }
+                                }
+                            });
                         }
                     });
                 } catch (final Throwable t) {
@@ -302,7 +312,76 @@ public final class Updater {
         }
     }
 
-    private static void install(final Activity act, File apk) {
+    private static void showError(Activity act, String text) {
+        try {
+            new AlertDialog.Builder(act)
+                    .setTitle("تعذّر التنصيب")
+                    .setMessage(text)
+                    .setPositiveButton("حسناً", null)
+                    .show();
+        } catch (Throwable ignored) { }
+    }
+
+    /** Session du systeme : l'installateur recoit l'APK sans URI de notre fournisseur. */
+    private static void installViaSession(Activity act, File apk) throws Exception {
+        PackageInstaller pi = act.getPackageManager().getPackageInstaller();
+        PackageInstaller.SessionParams sp =
+                new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+        if (Build.VERSION.SDK_INT >= 31) {
+            sp.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED);
+        }
+        int sessionId = pi.createSession(sp);
+        PackageInstaller.Session session = null;
+        FileInputStream in = null;
+        java.io.OutputStream outS = null;
+        try {
+            session = pi.openSession(sessionId);
+            in = new FileInputStream(apk);
+            outS = session.openWrite("base.apk", 0, apk.length());
+            byte[] buf = new byte[65536];
+            int n;
+            while ((n = in.read(buf)) > 0) outS.write(buf, 0, n);
+            session.fsync(outS);
+            outS.close();
+            outS = null;
+            in.close();
+            in = null;
+
+            Intent result = new Intent(act, InstallResultReceiver.class);
+            result.setPackage(act.getPackageName());
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+            if (Build.VERSION.SDK_INT >= 31) flags |= PendingIntent.FLAG_MUTABLE;
+            PendingIntent pending = PendingIntent.getBroadcast(act, sessionId, result, flags);
+            session.commit(pending.getIntentSender());
+        } catch (Throwable t) {
+            try { if (session != null) session.abandon(); } catch (Throwable ignored) { }
+            throw t;
+        } finally {
+            try { if (outS != null) outS.close(); } catch (Exception ignored) { }
+            try { if (in != null) in.close(); } catch (Exception ignored) { }
+            try { if (session != null) session.close(); } catch (Exception ignored) { }
+        }
+    }
+
+    /**
+     * Installation. Deux chemins, dans cet ordre :
+     * 1) PackageInstaller : le systeme copie l'APK dans sa propre session, aucun content://
+     *    n'est partage avec l'installateur. C'est le chemin qui resiste aux ROM (MIUI, ColorOS)
+     *    qui refusent silencieusement les URI de fournisseurs tiers.
+     * 2) ACTION_VIEW + content:// (ClipData pour la permission), si la session echoue.
+     * En dernier recours on ouvre le telechargement dans le navigateur, jamais le silence.
+     */
+    private static void install(final Activity act, File apk, final Runnable done) {
+        String sessionError = null;
+        if (Build.VERSION.SDK_INT >= 21) {
+            try {
+                installViaSession(act, apk);
+                if (done != null) done.run();
+                return;
+            } catch (Throwable t) {
+                sessionError = t.getClass().getSimpleName() + ": " + t.getMessage();
+            }
+        }
         try {
             Uri uri = ApkProvider.uriFor(apk);
             Intent i = new Intent(Intent.ACTION_VIEW);
@@ -312,15 +391,15 @@ public final class Updater {
             // setData seul : le ClipData la transporte explicitement.
             try { i.setClipData(ClipData.newRawUri("", uri)); } catch (Throwable ignored) { }
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            if (i.resolveActivity(act.getPackageManager()) == null) {
-                // Aucun installateur ne repond : on ouvre au moins le telechargement dans le navigateur.
-                Intent b = new Intent(Intent.ACTION_VIEW, Uri.parse(DEFAULT_URL));
-                b.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                act.startActivity(b);
+            act.startActivity(i);
+            if (done != null) done.run();
+        } catch (Throwable t) {
+            if (done != null) done.run();
+            if (sessionError != null) {
+                // les deux chemins ont echoue : on le dit, avec le detail
+                showError(act, "تعذّر فتح مثبّت أندرويد.\n" + sessionError + "\n" + t.getClass().getSimpleName() + ": " + t.getMessage());
                 return;
             }
-            act.startActivity(i);
-        } catch (Throwable t) {
             try {
                 new AlertDialog.Builder(act)
                         .setTitle("تعذر فتح المثبّت")
