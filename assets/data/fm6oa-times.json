@@ -1,17 +1,17 @@
 {
- "updated": "2026-12-26T10:29:36Z",
- "day": "2026-12-26",
+ "updated": "2026-12-27T10:38:26Z",
+ "day": "2026-12-27",
  "cities": {
   "casablanca": {
    "code": 15,
    "name": "الدار البيضاء",
-   "greg": "السبت 26 دجنبر 2026",
+   "greg": "الأحد 27 دجنبر 2026",
    "times": {
     "fajr": "05:59",
-    "dhuhr": "12:36",
-    "asr": "15:11",
-    "maghrib": "17:34",
-    "isha": "18:53"
+    "dhuhr": "12:37",
+    "asr": "15:12",
+    "maghrib": "17:35",
+    "isha": "18:54"
    },
    "month": {
     "hijri": "رجب",
@@ -207,7 +207,7 @@
       "asr": "15:11",
       "maghrib": "17:34",
       "isha": "18:53",
-      "today": true
+      "today": false
      },
      {
       "weekday": "الأحد",
@@ -219,7 +219,7 @@
       "asr": "15:12",
       "maghrib": "17:35",
       "isha": "18:54",
-      "today": false
+      "today": true
      },
      {
       "weekday": "الإثنين",
@@ -383,13 +383,13 @@
   "rabat": {
    "code": 1,
    "name": "الرباط وسلا",
-   "greg": "السبت 26 دجنبر 2026",
+   "greg": "الأحد 27 دجنبر 2026",
    "times": {
     "fajr": "05:56",
     "dhuhr": "12:33",
-    "asr": "15:07",
-    "maghrib": "17:29",
-    "isha": "18:49"
+    "asr": "15:08",
+    "maghrib": "17:30",
+    "isha": "18:50"
    },
    "month": {
     "hijri": "رجب",
@@ -585,7 +585,7 @@
       "asr": "15:07",
       "maghrib": "17:29",
       "isha": "18:49",
-      "today": true
+      "today": false
      },
      {
       "weekday": "الأحد",
@@ -597,7 +597,7 @@
       "asr": "15:08",
       "maghrib": "17:30",
       "isha": "18:50",
-      "today": false
+      "today": true
      },
      {
       "weekday": "الإثنين",
@@ -761,13 +761,13 @@
   "fes": {
    "code": 106,
    "name": "فاس",
-   "greg": "السبت 26 دجنبر 2026",
+   "greg": "الأحد 27 دجنبر 2026",
    "times": {
     "fajr": "05:49",
     "dhuhr": "12:26",
-    "asr": "14:59",
-    "maghrib": "17:23",
-    "isha": "18:42"
+    "asr": "15:00",
+    "maghrib": "17:24",
+    "isha": "18:43"
    },
    "month": {
     "hijri": "رجب",
@@ -963,7 +963,7 @@
       "asr": "14:59",
       "maghrib": "17:23",
       "isha": "18:42",
-      "today": true
+      "today": false
      },
      {
       "weekday": "الأحد",
@@ -975,7 +975,7 @@
       "asr": "15:00",
       "maghrib": "17:24",
       "isha": "18:43",
-      "today": false
+      "today": true
      },
      {
       "weekday": "الإثنين",
@@ -1139,11 +1139,11 @@
   "marrakech": {
    "code": 40,
    "name": "مراكش",
-   "greg": "السبت 26 دجنبر 2026",
+   "greg": "الأحد 27 دجنبر 2026",
    "times": {
-    "fajr": "05:57",
+    "fajr": "05:58",
     "dhuhr": "12:38",
-    "asr": "15:17",
+    "asr": "15:18",
     "maghrib": "17:42",
     "isha": "18:58"
    },
@@ -1341,7 +1341,7 @@
       "asr": "15:17",
       "maghrib": "17:42",
       "isha": "18:58",
-      "today": true
+      "today": false
      },
      {
       "weekday": "الأحد",
@@ -1353,7 +1353,7 @@
       "asr": "15:18",
       "maghrib": "17:42",
       "isha": "18:58",
-      "today": false
+      "today": true
      },
      {
       "weekday": "الإثنين",
@@ -1517,12 +1517,12 @@
   "oujda": {
    "code": 78,
    "name": "وجدة",
-   "greg": "السبت 26 دجنبر 2026",
+   "greg": "الأحد 27 دجنبر 2026",
    "times": {
-    "fajr": "05:37",
-    "dhuhr": "12:13",
+    "fajr": "05:38",
+    "dhuhr": "12:14",
     "asr": "14:46",
-    "maghrib": "17:10",
+    "maghrib": "17:11",
     "isha": "18:29"
    },
    "month": {
@@ -1719,7 +1719,7 @@
       "asr": "14:46",
       "maghrib": "17:10",
       "isha": "18:29",
-      "today": true
+      "today": false
      },
      {
       "weekday": "الأحد",
@@ -1731,7 +1731,7 @@
       "asr": "14:46",
       "maghrib": "17:11",
       "isha": "18:29",
-      "today": false
+      "today": true
      },
      {
       "weekday": "الإثنين",
@@ -1895,12 +1895,12 @@
   "tangier": {
    "code": 60,
    "name": "طنجة",
-   "greg": "السبت 26 دجنبر 2026",
+   "greg": "الأحد 27 دجنبر 2026",
    "times": {
-    "fajr": "05:54",
+    "fajr": "05:55",
     "dhuhr": "12:29",
-    "asr": "14:58",
-    "maghrib": "17:21",
+    "asr": "14:59",
+    "maghrib": "17:22",
     "isha": "18:43"
    },
    "month": {
@@ -2097,7 +2097,7 @@
       "asr": "14:58",
       "maghrib": "17:21",
       "isha": "18:43",
-      "today": true
+      "today": false
      },
      {
       "weekday": "الأحد",
@@ -2109,7 +2109,7 @@
       "asr": "14:59",
       "maghrib": "17:22",
       "isha": "18:43",
-      "today": false
+      "today": true
      },
      {
       "weekday": "الإثنين",
@@ -2273,11 +2273,11 @@
   "agadir": {
    "code": 151,
    "name": "أكادير",
-   "greg": "السبت 26 دجنبر 2026",
+   "greg": "الأحد 27 دجنبر 2026",
    "times": {
     "fajr": "06:02",
     "dhuhr": "12:44",
-    "asr": "15:26",
+    "asr": "15:27",
     "maghrib": "17:50",
     "isha": "19:06"
    },
@@ -2475,7 +2475,7 @@
       "asr": "15:26",
       "maghrib": "17:50",
       "isha": "19:06",
-      "today": true
+      "today": false
      },
      {
       "weekday": "الأحد",
@@ -2487,7 +2487,7 @@
       "asr": "15:27",
       "maghrib": "17:50",
       "isha": "19:06",
-      "today": false
+      "today": true
      },
      {
       "weekday": "الإثنين",
@@ -2651,12 +2651,12 @@
   "meknes": {
    "code": 124,
    "name": "مكناس",
-   "greg": "السبت 26 دجنبر 2026",
+   "greg": "الأحد 27 دجنبر 2026",
    "times": {
     "fajr": "05:51",
     "dhuhr": "12:28",
-    "asr": "15:02",
-    "maghrib": "17:26",
+    "asr": "15:03",
+    "maghrib": "17:27",
     "isha": "18:45"
    },
    "month": {
@@ -2853,7 +2853,7 @@
       "asr": "15:02",
       "maghrib": "17:26",
       "isha": "18:45",
-      "today": true
+      "today": false
      },
      {
       "weekday": "الأحد",
@@ -2865,7 +2865,7 @@
       "asr": "15:03",
       "maghrib": "17:27",
       "isha": "18:45",
-      "today": false
+      "today": true
      },
      {
       "weekday": "الإثنين",
